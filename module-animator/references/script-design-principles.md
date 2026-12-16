@@ -25,17 +25,23 @@ line, with examples taken from a real script.
 
 A script that breaks any of these is not finished. Do not build the video.
 
-**Length**
+**Length: the content sets it, never a clock**
 
-1. The video runs at least 8 minutes of speech, unless the user gives another
-   target. At 2.4 words a second that is about 1,150 words. A 10-scene video
-   lands around 1,400 to 2,000 words.
-2. Every scene has at least 130 words and at least 4 cues. A typical scene has
-   150 to 230 words over 4 to 8 cues.
-3. Every cue has 15 to 60 words, in 2 to 5 short spoken sentences.
-4. The old script is a list of facts, not a length target. A rewrite is about
-   3 times as many words as the original. If your rewrite is about as long as
-   the original, you have trimmed it back into the robotic version. Start again.
+1. There is no minimum length. A video is as long as it takes to teach every
+   point fully, and no longer. Never add words, scenes or repetition to reach a
+   time; padding costs relevance. The only limit is a ceiling: the profile's
+   `segment_minutes` cap, and about 90 seconds a scene (longer, split it).
+2. Short must never mean skipped. Every scene still runs the full teaching arc
+   below (ground, deliver with its reason, show on a real example, follow), and
+   every segment still runs cover, agenda, definitions, mechanism with a worked
+   example, summary. A scene usually needs 4 to 8 cues to do that; one that
+   does it well in fewer is fine.
+3. Every cue has at most 60 words, in short spoken sentences, and is a full
+   spoken thought, never a clipped fragment.
+4. The old script is a list of facts, not a length target. A rewrite turns each
+   fact into taught speech (why it matters, the point, the example, what next),
+   so it is usually longer than the original; it is never stretched beyond what
+   the teaching needs.
 
 **Shape**
 
@@ -57,8 +63,8 @@ A script that breaks any of these is not finished. Do not build the video.
 
 11. The old 70-character rule in `check_script.py` applies to subtitle frames
     only. Never cut a line to satisfy it. Report those messages and move on.
-12. If any rule elsewhere in this skill pushes a line below 15 words, this
-    part wins.
+12. If any rule elsewhere in this skill pushes a line into a clipped fragment,
+    this part wins: a line is always a full spoken thought.
 
 **Gate**
 
@@ -364,7 +370,7 @@ sentence that names the thing on screen.
 
 ### Rule 5. Line and sentence length
 
-- A line runs 15 to 60 words, usually 25 to 45 (Part 0, rule 3).
+- A line runs at most 60 words, usually 25 to 45, and is always a full spoken thought (Part 0, rule 3).
 - Sentences inside a line stay short, mostly under 15 words.
 - Mix lengths. A run of long sentences tires the ear; a run of short ones
   sounds clipped. Put a short sentence right after a long one to land the
@@ -810,8 +816,10 @@ them if the voice might stumble ("twelve fifty point five oh" if a voice reads
    - Every step has a reason.
    - Every cue has a "move"; each scene runs ground, then deliver and show,
      then follow.
-   - Every cue is 15 to 60 words; every scene is 130 words or more; the video
-     is 8 minutes of speech or more. Sentences are mostly under 15 words.
+   - Every scene teaches like a teacher: it introduces, explains with a
+     reason, shows a real example and follows up; nothing is padded to reach
+     a length. Every cue is 60 words or fewer; the segment is within the
+     profile's cap. Sentences are mostly under 15 words.
    - `check_humanized.py` reports no ERROR.
    - Every subtitle frame is 70 characters or fewer.
    - No scene starts cold; each opens by answering the previous scene’s last line.
@@ -844,7 +852,7 @@ and the single idea per scene. If the request does not give a running example or
 | Motif (23)                 | top-level `"motif": "<one word>"`; `scripts/check_script.py` checks it is in the first and last scene                                                                                                                          |
 | Taglines (24)              | each scene’s `tagline` reuses the narration’s key words; it never repeats the `title`                                                                                                                                        |
 | `dur` (25, 26)           | `dur` = max(words / 2.4 + 0.3, seconds the beat needs), x1.3 to 1.5 in dense scenes. Round up to 0.1 s. It is a floor: never write a `dur` below words / 2.4 + 0.3                                                             |
-| Pacing (27, 28)            | already built into the player: 0.8 s before and 1.5 s after each scene, a pause after every voiced line (longer at a sentence end), final state held. In `scenes.js`, fade the old text fully out before the new one fades in    |
+| Pacing (27, 28)            | already built into the player: 0.5 s before and 1.0 s after each scene, a pause after every voiced line (longer at a sentence end), final state held. In `scenes.js`, fade the old text fully out before the new one fades in    |
 | Subtitles (6)              | the `.srt` is separate and never burned in; a long line is split into frames of 70 characters at most, at sentence or clause breaks                                                                                              |
 | Typography (29)            | write ’ “ ” in `text`, `title` and `tagline`, and in labels inside `scenes.js`                                                                                                                                          |
 

@@ -47,6 +47,9 @@ def voice_project(folder, script, voice=None, rate=None, log=print):
     for si, sc in enumerate(script["scenes"], 1):
         lines = [spoken(q["text"]) for q in sc["cues"]]
         text = " ".join(lines)
+        if not lines:                                   # the blank intro: silent, nothing to voice
+            out["scenes"][sc["id"]] = {"audio": "", "starts": [], "texts": [], "gaps": [], "seconds": 0}
+            continue
         key = hashlib.sha256(json.dumps(["edge", [voice, rate], text]).encode()).hexdigest()[:16]
         wav, wj = cache / f"scene{si:02d}-{key}.wav", cache / f"scene{si:02d}-{key}.words.json"
         if not (wav.is_file() and wj.is_file()):
@@ -71,7 +74,8 @@ def voice_project(folder, script, voice=None, rate=None, log=print):
                                    "gaps": [G.pause_after(q["text"]) for q in sc["cues"]],
                                    "seconds": round(length, 3)}
     (proj / "voice.json").write_text(json.dumps(out), encoding="utf-8")
-    secs = sum(v["seconds"] + sum(v["gaps"]) + G.PAD_BEFORE + G.PAD_AFTER for v in out["scenes"].values())
+    secs = sum(max(sc.get("minDuration", 0), v["seconds"] + sum(v["gaps"]) + G.PAD_BEFORE + G.PAD_AFTER)
+               for sc in script["scenes"] for v in [out["scenes"][sc["id"]]])
     log(f"voice: {voice}, {len(out['scenes'])} scenes, {secs / 60:.1f} min with pauses, rate {rate}"
         + (f" ({made} scene(s) voiced now, the rest from cache)" if made else " (all from cache)"))
     return out

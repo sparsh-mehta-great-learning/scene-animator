@@ -10,7 +10,7 @@ Status: agreed 9 December 2026. Steps 2 to 5 and 7 built on 9 December 2026 in `
 | Pulse | Out of scope. The current `scene-animator/` stays as Pulse's skill, unchanged. |
 | Brand | One GL brand for every program (template, palette, Montserrat, content area). Built into the engine. |
 | Gates | Two everywhere: plan approval, then module review. |
-| Narration style | One shared writing guide (AINP's `writing.md` as the base). Profiles add only their examples and wording. |
+| Narration style | One shared writing guide (AINP's `writing.md` as the base) plus `references/narration-style.md`, Dr. Sarkar's teaching style from the `natural-narration-script` skill, as the voice for every program (decided 15 December 2026; it is not a profile or a persona). Profiles add only their examples and wording. |
 | Arc | AINP's six beats for every program (below). |
 | Audience | Set per program in its profile. |
 | Input | One master-sheet row mapped by the profile, or a hand-written `module-inputs.md`. Plus the relevant documents (research briefs, seed material). |
@@ -81,3 +81,10 @@ module-animator/
 ## Scope
 
 The new skill builds animated videos only. `skills/ainp-module`, `ainp-handson` and `ainp-mls` are reference material for the AINP approach; they are not changed or moved onto the core.
+
+## Changes of 15 December 2026
+
+- Voice: `edge_rate` now `+0%` (Edge's natural pace; the earlier `-10%` stretched the audio and sounded slowed down), pauses shortened (0.5 s before and 1.0 s after a scene, 0.35 s after a sentence), planning pace `wpm` 170, measured at about 204 words a minute spoken at +0% and 182 at -10% on a sample.
+- Narration: `references/narration-style.md`, the craft rules in `scripts/narrationrules.py` (`scan_craft`, `segment_craft`), the `evergreen` rule pack (off unless a profile switches it on), `scripts/monologue.py`, and the hand-off items in the worker brief.
+- Visual style: each scene is one visual idea in the style of `ainp-video` (`references/scene-kinds.md` replaces the slide layouts of `slide-elements.md`). Scene kinds: cover, agenda, list, definition, comparison, process, number, excerpt, summary, close, landing. Labels of one to four words, at most five rows, at most one sentence besides the subtitle, content scenes about a minute (`content_scene_seconds` [45, 90]). The slide layouts are still accepted so a converted segment builds, and are never planned. `scene-design.md`, `segment-planning.md`, `segment-spec.md`, the plan template, the worker brief and `writing.md` ("On-screen text") were rewritten to match.
+- Plans: `plan/segment-plan.md` is the module-level plan only. Each segment has its own complete plan in `plan/segment_plans/segment{M}.md` (templates `assets/module-plan-template.md` and `assets/segment-plan-template.md`), and a segment's worker reads only that file, so no segment carries the others' context.

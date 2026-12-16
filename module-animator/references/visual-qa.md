@@ -8,7 +8,9 @@ For each scene sheet:
 - Something changes on every line. Two consecutive frames that look the same mean a line with no visible beat.
 - Each phase reads as one picture: no element from the previous phase still visible behind it, no half-faded text under new text.
 - The main row sits around y 400 to 450 with a second row or stack below; no empty lower third, nothing packed at the top.
-- Labels 26 to 40 px, captions never under 22 px. No label wraps out of its tile; no tile with its text in the top third and white below.
+- Labels one to four words, 26 to 40 px, captions never under 22 px. No label wraps out of its tile; no tile with its text in the top third and white below.
+- The scene is one idea: say what it showed in one sentence. If you need "and", it is two scenes.
+- Objects act (move, reach, light up); text that merely appears is the exception. No table or list over five rows.
 - Labels use the narration's own words and never contradict it (a number on screen equals the number spoken).
 - Arrows meet their boxes without piercing them; arrow heads sit clear of the pill at the end of a path.
 - Red, green and yellow only as stop, success, warning. No orange, no decorative colour, no emoji.
@@ -19,7 +21,7 @@ For anything that slides, swaps, counts up or cross-fades, grab mid-motion frame
 
 Then two reading passes.
 
-**Sound off.** Watch the sheets with the subtitles in view and the voice off. Each scene's title, tagline and on-screen labels must make sense to someone who never hears the voice; a sentence on screen is a complete sentence (`writing.md`, "Slide text").
+**Sound off.** Watch the sheets with the subtitles in view and the voice off. Each scene's title, tagline and on-screen labels must make sense to someone who never hears the voice; a sentence on screen, besides the subtitle, is a complete sentence and there is at most one (`writing.md`, "On-screen text").
 
 **Picture off.** Read `Segment{N}_video_script.md` scene by scene without the sheets, and ask of each paragraph:
 
@@ -37,6 +39,6 @@ Record anything you could not fix in the worker report under "plan deviations".
 
 ## Density
 
-- [ ] No frame has more than about six labelled elements, or more than one sentence besides the subtitle (scene-design.md, "Keep the screen light").
+- [ ] No frame has more than about six labelled objects, or more than one sentence besides the subtitle (scene-design.md, "Keep the screen light").
 - [ ] No card body over four lines; no text under 22 px except the MONITOR caption.
 - [ ] Nothing enters faster than 0.5 s; a phase change shows an empty moment between the old and the new.

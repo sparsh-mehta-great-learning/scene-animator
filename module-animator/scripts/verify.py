@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-PAD_BEFORE, PAD_AFTER, GAP, WPS = 0.8, 1.5, 0.3, 2.4
+PAD_BEFORE, PAD_AFTER, GAP, WPS = 0.5, 1.0, 0.3, 2.4
 
 CHECK_JS = """() => {
   const A = {x: 84, y: 190, w: 1752, h: 830}, res = {out: [], ov: []};
@@ -31,6 +31,7 @@ CHECK_JS = """() => {
   const op = el => { let o = 1; for (let n = el; n && n !== g.parentNode; n = n.parentNode) { if (n.nodeType !== 1) break; const v = parseFloat(getComputedStyle(n).opacity); if (!isNaN(v)) o *= v; } return o; };
   const texts = [];
   for (const el of g.querySelectorAll('rect,circle,ellipse,path,line,text,polygon')) {
+    if (el.closest('[data-pip]')) continue;              // the avatar PIP placeholder sits in the corner on purpose
     const o = op(el); if (o < 0.15) continue;
     const cs = getComputedStyle(el);
     if (cs.fill === 'none' && (cs.stroke === 'none' || parseFloat(cs.strokeWidth) === 0)) continue;
@@ -171,7 +172,7 @@ async def cmd_at(html, script_path, out_png, specs):
         for spec in specs:
             sid, ln, off = spec.split(":")
             sc = tl[sid]
-            a, _ = sc["cues"][int(ln) - 1]
+            a = sc["cues"][int(ln) - 1][0] if int(ln) else 0.0   # line 0 = the scene start (the blank intro has no lines)
             await page.evaluate(f"window.renderAt({sc['start'] + a + float(off)})")
             await page.wait_for_timeout(60)
             tmp = Path(out_png).with_suffix(f".{sid}_{ln}_{off}.tmp.png")

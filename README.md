@@ -71,9 +71,9 @@ You don't change these per program:
 | Part | Where it lives |
 |---|---|
 | Brand (GL template, colours, fonts) | `player/`, `assets/` |
-| Narration style (how the voice-over is written) | `references/writing.md` |
+| Narration style (how the voice-over is written and how it teaches) | `references/writing.md`, `references/narration-style.md` |
 | Story structure: the six-beat arc | `references/narrative-arc.md` |
-| Scene order: cover, agenda, content, summary | `references/segment-planning.md` |
+| Scene order: cover, agenda, teaching scenes, summary; one visual idea per scene | `references/segment-planning.md`, `references/scene-kinds.md` |
 | Two approval gates | `SKILL.md` |
 | Prompt format: GOAL / CONTEXT / SUCCESS CRITERIA | `references/prompt-template.md` |
 | Voice, MP4 export and checks | `scripts/`, `pipelines/` |
@@ -104,7 +104,7 @@ profiles/<program>/
 | `output_folder` | Where the videos go | `animated-video` |
 | `audience` | Who watches, in one or two sentences | Working professionals in functional roles who don't code |
 | `module_close_readers` | Exactly 3 kinds of viewer; the last video gives each one a takeaway | individual / team lead / someone new to AI |
-| `limits` | Speaking speed, video length, scene length | 150 wpm, 3 to 8 minutes per video |
+| `limits` | Speaking speed, video length, scene length | 170 wpm, 3 to 8 minutes per video |
 | `voice` | Voice and speaking rate | `en-US-AndrewMultilingualNeural`, `-10%` |
 | `rule_packs` | Extra automatic wording checks to switch on | `course_label`, `dev_format` |
 | `writing_additions` | The program's own writing file | `writing.md` |
@@ -160,7 +160,7 @@ No code changes are needed.
 |---|---|
 | Add a new automatic wording check | Add it to `PACKS` in `scripts/narrationrules.py` and to `KNOWN_PACKS` in `scripts/profile.py`, then switch it on in the profile's `rule_packs` |
 | Add a new profile setting | Add it to `DEFAULTS` in `scripts/profile.py` (unknown settings are refused, so typos are caught) |
-| Add a new kind of scene | `LAYOUTS` in `scripts/build_scenes.py`, the player, and `references/scene-design.md` |
+| Add a new kind of scene | `KINDS` in `scripts/build_scenes.py`, `references/scene-kinds.md` and `references/scene-design.md` |
 | Change the scene order | `frame_checks` in `scripts/check_animate.py`. This changes it for **every** program, so agree on it first. |
 
 ---

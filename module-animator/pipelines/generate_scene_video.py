@@ -52,12 +52,12 @@ SKILL = REPO
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_video import TONE_INSTRUCTIONS, TTS_MODEL, VOICE, find_tool  # noqa: E402
 
-PAD_BEFORE, PAD_AFTER, GAP = 0.8, 1.5, 0.3       # keep in sync with player/player.js
+PAD_BEFORE, PAD_AFTER, GAP = 0.5, 1.0, 0.3       # keep in sync with player/player.js
 # Voiced pacing (keep in sync with player.js pauseAfter): a breath after each subtitle line, longer at a sentence end,
 # so the listener has time to read the line and watch what it built.
-PAUSE_SENTENCE, PAUSE_CLAUSE, PAUSE_RUN_ON = 0.55, 0.25, 0.08
+PAUSE_SENTENCE, PAUSE_CLAUSE, PAUSE_RUN_ON = 0.35, 0.18, 0.06
 LEAD = 0.06          # cut each line this much before its first word, so the attack is not clipped
-EDGE_RATE = "-10%"    # Edge voices read about 175 words a minute; narration is written for about 150
+EDGE_RATE = "+0%"     # Edge's natural pace (about 200 words a minute spoken, about 170 with pauses and scene padding). A negative rate stretches the audio and sounds slowed down.
 SR = 44100
 MAX_INPUT = 4096
 WPS = 2.4
@@ -282,7 +282,7 @@ def main():
     ap.add_argument("segment", nargs="?", help="segment folder, e.g. module5/animated-video/segment2")
     ap.add_argument("--engine", choices=["edge", "openai"], default="edge", help="voice engine (default: edge, free)")
     ap.add_argument("--voice", help=f"Edge voice (default: the spec's edge_voice, else {EDGE_VOICE})")
-    ap.add_argument("--rate", help="Edge speaking rate, e.g. -5%% or +10%% (default: the spec's edge_rate, else %s)" % EDGE_RATE.replace("%", "%%"))
+    ap.add_argument("--rate", help="Edge speaking rate, e.g. -5%% or +10%% (default: the spec's edge_rate, else " + EDGE_RATE.replace("%", "%%") + ")")
     ap.add_argument("--list-voices", metavar="PREFIX", help="list Edge voices starting with PREFIX (e.g. en-) and exit")
     ap.add_argument("--clean", action="store_true", help="discard cached voice and renders")
     ap.add_argument("--fake-voice", action="store_true", help="stand-in voice, no API calls")
@@ -328,6 +328,9 @@ def main():
     for si, sc in enumerate(script["scenes"], 1):
         lines = [spoken(q["text"]) for q in sc["cues"]]
         text = " ".join(lines)
+        if not lines:                                   # the blank intro: silent
+            scene_audio.append((None, []))
+            continue
         if engine == "openai" and len(text) > MAX_INPUT:          # edge-tts splits long text itself
             sys.exit(f"scene {si} is {len(text)} characters spoken; the TTS limit is {MAX_INPUT}. Split the slide.")
         vkey = [edge_voice, a.rate] if engine == "edge" else [TTS_MODEL, VOICE, instructions] if engine == "openai" else []
@@ -406,6 +409,10 @@ def main():
     rproj.mkdir(parents=True, exist_ok=True)
     (rproj / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8")
     shutil.copy(proj / "scenes.js", rproj / "scenes.js")
+    if (proj / "intro_outro.js").is_file():
+        shutil.copy(proj / "intro_outro.js", rproj / "intro_outro.js")
+    else:
+        (rproj / "intro_outro.js").unlink(missing_ok=True)
     html = build / "render.html"
     subprocess.run([sys.executable, str(SKILL / "scripts" / "build_preview.py"), str(rproj), "--out", str(html)], check=True)
     out = build / "render"

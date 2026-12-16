@@ -1,12 +1,14 @@
-# outro.yaml: the input for one outro slide. Put it in <video>/intro_outro/outro_slide/ and run
-#   python <skill>/scripts/intro_outro.py outro <that folder> --build
+# outro.yaml: the outro, the last scene of the segment's own video. Put it in segment{N}/intro_outro/outro.yaml and
+# build the segment (build_scenes.py); the outro is voiced and placed after the summary, with the gray avatar PIP box.
 # Rules and reasons: references/intro-outro.md. This example is the shipped "Version Control with Git" outro.
 
+# module, segment, video_title: only for a stand-alone outro (intro_outro.py outro <folder>). In the segment's own
+# video they come from the segment spec; video_title is the grey tagline under "Key principles".
 module: MAIA PreWork
-segment: 7                              # the video's segment number; output files are Segment7_outro_video.*
-video_title: Version Control with Git   # shown as the grey tagline under "Key principles"
+segment: 7
+video_title: Version Control with Git
 # slide_title: Key principles           # optional; this is the default
-# edge_voice / edge_rate: optional; keep them the same as the main video (default Andrew, -10%)
+# edge_voice / edge_rate: optional; keep them the same as the main video (default Andrew, +0%)
 
 # Part 1, PRINCIPLES WRITTEN DOWN: 3 or 4 cards. head = label of 2-5 words, no full stop.
 # body = one complete sentence, capital first, full stop last, 75 characters at most. No digits, no dashes.

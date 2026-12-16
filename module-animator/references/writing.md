@@ -1,8 +1,8 @@
 # Writing guide
 
-> **Shared by every program.** This is the narration style for every module this skill builds, whatever the program. A program adds only its own vocabulary and examples, in `profiles/<name>/writing.md`, read after this file. In the animated pipeline each planned slide is one scene: read "slide" as the scene, and "slide text" as the scene's on-screen text (its title, tagline, labels, cards and captions). `scripts/check_animate.py` applies the narration rules; the on-screen rules are checked by eye on the contact sheets (`visual-qa.md`).
+> **Shared by every program.** This is the narration style for every module this skill builds, whatever the program. How the narration teaches (task first, build in versions, failure beat, definition after the example, questions answered at once, endings) is in `narration-style.md`, read after this file. A program adds only its own vocabulary and examples, in `profiles/<name>/writing.md`. In the animated pipeline each planned slide is one scene: read "slide" as the scene, and "slide text" as the scene's on-screen text (its title, tagline, labels, cards and captions). `scripts/check_animate.py` applies the narration rules; the on-screen rules are checked by eye on the contact sheets (`visual-qa.md`).
 
-Every word this skill produces follows this guide: the reconciliation file, the segment plan, the review sheet, slide text, narration, provenance notes, and prose replies to the user. The first section applies to all of them. The later sections apply to slide text and to narration, which are read by two different people: a reader who sees the slide with the sound off, and a listener who hears the narration and looks wherever they like. Each half must work for its reader alone.
+Every word this skill produces follows this guide: the reconciliation file, the segment plan, the review sheet, on-screen text, narration, provenance notes, and prose replies to the user. The first section applies to all of them. The later sections apply to on-screen text and to narration, which are read by two different people: a reader who sees the slide with the sound off, and a listener who hears the narration and looks wherever they like. Each half must work for its reader alone.
 
 ## Every deliverable
 
@@ -39,63 +39,23 @@ The reconciliation file, the segment plan and the review sheet follow the rules 
 
 A brief passage is always cited by its first few words, never by a section heading. Deep research tools do not follow strict section rules, so headings vary by tool and by run; the opening words of a passage do not.
 
-## Slide text
+## On-screen text
 
-A reader with the sound off must understand every part of the scene without the narration. Check every rule below on the contact sheets before reporting a segment.
+A reader with the sound off must follow every scene from its title, tagline, labels and subtitles. The picture carries the idea; the subtitle carries the sentences. Check every rule below on the contact sheets before reporting a segment. (`scene-kinds.md`, "On-screen text", has the same limits from the design side.)
 
-- **Heads are labels.** Head bands on cards, cells and columns, and the heads of list items, carry a label of two to five words with no full stop. They are the only labels on a slide.
-- **Everything else is a complete sentence with a full stop.** Card bodies, cell bodies, list item bodies, bullets, artifact callouts, two-number labels, the pivotal statement and its consequence, the flow footer, the landing text, every milestone label, the stat caption and the takeaway band. Each starts with a capital and ends with `.`, `!` or `?`.
-- **Never "Label: value".** Not "OpenAI: yes." and not "What the model receives: every word on the page." Write the sentence.
-- **Never a bare quote.** A quotation on a slide carries, in the same sentence, who said it and what follows from it: "Anthropic's advice is to show the prompt to a colleague with little context, because a confused colleague means a confused model." A quotation alone, however good, says nothing to a reader who does not know why it is there.
-- **The takeaway band** is one complete sentence of six words or more, about 100 characters at most, that a reader understands alone. Not a fragment ("none, none, everything"), not a label with a colon ("What changes: ..."), not a bare quote. In the spec it is a plain string.
-- **Table cells** are phrases of one line ("No, none of our logins"), never a bare word repeated down a column ("none / none / everything"). The checker warns on a one-word cell outside the first column and fails a cell written as "Label: value".
-- **Slides are not terse.** Within the 90-word body ceiling, a card-style slide carries at least the floor for its layout (the floor table is in `slide-elements.md`, "Word budget"). Cards with a lede and two body sentences each, or a 2x2 with one or two sentences per cell, sit between floor and ceiling. A one-line card that leaves the reader guessing is the defect this rule exists for. Never meet the ceiling by cutting sentences down to labels, and never by dropping the source or the caveat; split the slide or move detail into narration instead.
-- **Numbers on slides** may use digits ("3 billion", "8 September 2026"). Any slide that carries a digit in its text or narration needs a `sources` list (see `provenance.md`).
-- **Dates on slides** are "March 2025" or "8 September 2026", with no ordinal suffixes. Timeline rails carry month and year; a pivotal moment carries day, month and year.
+- **Labels are one to four words, with no full stop,** and reuse the narration's own key words, so the picture and the voice name a thing the same way. A label sits beside the object it names. They are the only text on most scenes.
+- **The list scenes (`agenda`, `list`, `summary`, `close`) hold short phrases of up to eight words,** one per line, that name their objects.
+- **At most one sentence besides the subtitle**: a takeaway tile, a short quote, or a caption. It is a complete sentence with a capital and a full stop, never a paragraph.
+- **Never "Label: value"** on screen (the MONITOR caption is the one place a label and a colon are allowed). Name the object with a label and let the narration give the value, or draw the value as the object.
+- **Never a bare quote.** A quotation carries, in the same sentence, who said it and what follows from it: "Anthropic's advice is to show the prompt to a colleague with little context, because a confused colleague means a confused model."
+- **A takeaway tile**, when a scene has one, is one complete sentence of six words or more, about 100 characters at most, that a reader understands alone.
+- **A table or list holds at most five rows,** every cell a phrase of one line.
+- **Numbers on screen** may use digits ("3 billion", "8 September 2026"). Any scene that carries a digit in its text or narration needs a `sources` list (see `provenance.md`).
+- **Dates** are "March 2025" or "8 September 2026", with no ordinal suffixes.
 - **Model and product names** appear exactly as the vendor writes them.
 - **MONITOR captions** start with the word MONITOR. The worker draws the caption in `scenes.js` (`scene-design.md`); check it on the sheets. Before release, each MONITOR caption is either rewritten as a learner-facing caption starting "Note:" (set in blue), keeping only what helps the learner, or removed when nothing in it does; the full flag stays in provenance.
-- **The agenda names its terms.** An agenda item that promises definitions names every term it will define, so a reader with the sound off knows what is coming: "Define foundation model, token, next-token prediction and hallucination." Never "Define four terms the explanation depends on" or "Define the terms we need". The other items name their object the same way: "Compare ChatGPT, Claude and Gemini on memory", never "Compare the tools".
-- **Captions and notes carry a fact.** A caption gives a source, a date, a caveat or a MONITOR flag that a reader needs. It never exists to say where a rule came from inside the program ("This test is our own invention"); delete that caption, and leave the slot empty when nothing else belongs there.
-- **Table cells are short.** A cell is a phrase of one line, two at most. When a cell will not fit, shorten it, drop a row, or move detail into narration.
-
-## Narration: voice
-
-The narration is read by a text-to-speech voice (Microsoft Edge, one call per scene). Edge takes no instructions, so the register comes from the writing alone. Write for a host who would read it like this:
-
-> Speak like a podcast host thinking out loud with a colleague. Warm, conversational, unhurried. Use natural micro-pauses between phrases. Let sentences breathe. Avoid announcer cadence or formal narration. Emphasize the idea, not the word. Open every narration as if continuing a conversation already in progress, not announcing the start of one. Keep your voice consistent across the entire narration. Treat the whole narration as one continuous thought, delivered at a steady, even, relaxed pace.
-
-Write for that voice. Sentences that read well on a page and sound wrong when spoken are the most common defect. Read every paragraph aloud once before you commit it.
-
-**The narration speaks as we.** First-person plural throughout: we, our, us, let's. The host and the listener are working the problem out together, and the pronoun says so. Two exceptions, and only these:
-
-- A personal anecdote shifts to **I**, with real feeling, for as long as the anecdote lasts ("I have done this myself, and I will admit the part I never checked").
-- A direct aside to the listener may use **you**, at most twice in a slide, and never as an instruction. "You've probably done this" is an aside. "You should check" is an instruction; write "we check".
-
-The checker warns when half the slides of a segment have no first-person plural, and when one slide uses you or your three or more times outside quotation marks.
-
-**Business framing is constant.** Every mechanism is told as a decision, a cost, a stake or a risk: what someone chose, what it cost them, what was exposed, what a mistake would have reached. Developer and implementation framing (how tokens are sampled, which API parameter sets the effort, how the cache is keyed) is out, even on technical topics; the specialist in the audience gets the specifics through the exact figure and the named mechanism, told in terms of consequence.
-
-| Implementation framing | Business framing |
-|---|---|
-| The model samples from a probability distribution over its vocabulary at each decoding step. | The model writes the likeliest next words, so a confident paragraph about our policy can be invented from what policies usually say. |
-| Reasoning tokens are billed at the output rate and retained in the context window. | The hidden working is billed as writing, so a two-line answer can cost us more than a page. |
-| The classifier reviews the tool call before execution. | The gate catches the action at the moment before it runs, and never the reading that produced it. |
-
-**Register.** The narration is one person talking to another, and people do not speak in finished prose. Allow one or two of these per paragraph, never more:
-
-- Contractions: it's, that's, doesn't, we've.
-- A sentence that starts with And, So, or But.
-- A one- or two-word sentence after a long one. "It never needs to."
-- A word restated for weight: "the same thread, the same instructions".
-- A direct aside to the listener: "you've probably done this" (within the limit above).
-
-Not allowed: self-corrections and restarts ("the model keeps, sorry, the model holds", "or rather", "let me be exact", "well, the cost is", a trailing ellipsis), fillers, stage laughter, or anything the TTS instruction already supplies (pauses, emphasis). A spoken slip written on purpose reads as a slip; write the sentence right the first time. The checker warns on the marker phrases. No SSML, no stage directions; pacing comes from punctuation, where a full stop is a breath and a comma a shorter one.
-
-**No mannered prose.** Mannered prose substitutes metaphor and flourish for direct statement: "a dial worth turning" for "a parameter worth varying", "this point earns its keep" for "this point still matters", "the engine under the hood" for "the language model the tool runs on". The phrase exists to display the writer, and a metaphor drags in connotations you did not choose. When a literal phrase is available, use it. This is different from the concrete experience a segment opens on ("the policy question that came back with invented detail"), which is literal description and stays.
-
-**Shape.** One paragraph per scene, no line breaks inside it. The numbers come from the profile's `limits`; the defaults are these. 150 words per minute. Sixty to one hundred and fifty seconds per content scene, so 150 to 375 words; in practice 150 to 165, because a segment holds up to six content scenes under the eight-minute cap. An `agenda` or `summary` scene runs twenty to sixty seconds, 50 to 150 words; a `landing` scene may run shorter. Under eight minutes per segment, at least three. Short sentences are deliberate; a long sentence signals continuous flow. Vary them.
-
-**Agenda and summary narration.** The agenda narration continues the gap the cover opened and says why the segment takes its points in that order; it never reads the bullets aloud as a list. The summary narration restates what was established as connected thought, adds nothing new, and its last sentences carry the small closing tip and the hand-off ("Hand-offs").
+- **The agenda names its terms.** An agenda item that promises definitions names every term it will define, so a reader with the sound off knows what is coming: "Define foundation model, token, next-token prediction and hallucination." Never "Define four terms the explanation depends on". The other items name their object the same way: "Compare ChatGPT, Claude and Gemini on memory", never "Compare the tools".
+- **Captions and notes carry a fact.** A caption gives a source, a date, a caveat or a MONITOR flag that a reader needs. It never exists to say where a rule came from inside the program; delete that caption, and leave the slot empty when nothing else belongs there.
 
 ## Narration: openers
 
@@ -118,7 +78,7 @@ The checker warns on an opener under eight words, ending with a colon, announcin
 
 ## Narration: substance
 
-The narration carries the explanation; the slide is the picture the listener looks at while hearing it. Put on the slide the thing the learner needs to see to follow the spoken sentence: the two options, the number, the date, the four names, the object. Put in the narration the cause and effect, the caveat, the aside. A slide that could be read aloud as the narration has too much on it. A sentence that describes the slide instead of the substance has nothing to say; cut it and write what the slide is pointing at.
+The narration carries the explanation; the slide is the picture the listener looks at while hearing it. Put on the slide the thing the learner needs to see to follow the spoken sentence: the two options, the number, the date, the four names, the object. Put in the narration the cause and effect, the caveat, the aside. A scene that could be read aloud as the narration has too much on it. A sentence that describes the slide instead of the substance has nothing to say; cut it and write what the slide is pointing at.
 
 **The narration never directs the eye.** It does not say where on the slide to look, name a part of the slide, or arrange things "side by side". No rail, card, column, cell, band, row, node, panel, grid; no left, right, top, bottom, middle; no "on the slide", "the next slide", "here is the walk"; no slide furniture as the subject of a sentence ("the table holds", "the band captures"); no element at a position ("the line at the bottom"). The listener hears what is true and looks where they like. The checker fails the build on this vocabulary.
 
@@ -212,13 +172,16 @@ Each segment's last sentence, the end of its summary narration, points forward i
 | "hands-on" or "hands on" | error | narration | What the listener has |
 | A rule-pack hit (the profile's `rule_packs`) | error | narration and on-screen text | Program rules |
 | Two scenes open with the same five words | error | narration | Openers |
-| Segment over the profile's cap (default eight minutes at 150 words per minute) | error | narration | Voice, "Shape" |
+| Segment over the profile's cap (default eight minutes at 170 words per minute) | error | narration | Voice, "Shape" |
 | Subtitle line over 70 characters, straight quotes, a line without a beat, logic flow (an answer with no question before it) | error | subtitles | `script-design-principles.md` |
+| First person singular outside a quotation; a machine or marketing word; a generated-sounding phrase or shape (`narration-style.md`, "Banned") | error | narration | `narration-style.md` |
+| Passive voice, "instead of" or "the point is", a vocal filler, sentences averaging over 24 or under 9 words, marker overuse ("in other words", "simply"), fewer than half the content scenes posing a question | warning | narration | `narration-style.md` |
+| A date, "currently", "today" or a forecast, when the profile switches on the `evergreen` pack | error | narration and on-screen text | `narration-style.md`, "Evergreen" |
 | Opener under eight words, ending with a colon, a topic announcement, or an eye-direction opener | warning | narration | Openers |
 | Self-correction or restart marker ("sorry", "or rather", "let me be exact", mid-sentence "well,", an ellipsis) | warning | narration | Voice, "Register" |
 | First-person plural absent from half the scenes | warning | narration | Voice |
 | "you" or "your" three or more times in one scene, outside quotation marks | warning | narration | Voice |
-| Content scene under 60 or over 150 seconds; `agenda` and `summary` under 20 or over 60; `landing` over 60; segment under the floor | warning | narration | Voice, "Shape" |
+| Content scene over 90 seconds; `agenda`, `summary` or `landing` over 60 (there is no minimum length) | warning | narration | Voice, "Shape" |
 | Digits anywhere in narration | warning | narration | Spoken forms |
 
 `scripts/build_scenes.py` refuses, before anything is built, a scene with digits and no `sources`, cue texts that do not join to the narration, and a spec without a known `profile`.

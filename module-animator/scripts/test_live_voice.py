@@ -156,13 +156,7 @@ async def main(project, scene, do_export):
             st = await page.evaluate("window.__starts")
             check(len(st) == before + 1 and abs(st[-1]["offset"] - 1.0) < 0.3 and abs(st[-1]["secs"] - d1[1]) < 0.05,
                   f"seeking into line 2 starts line 2's clip about 1.0 s in ({st[-1]})")
-            n_before = len(st)
-            await page.click("#muteBtn")
-            await page.click("#playBtn")
-            await page.wait_for_timeout(500)
-            await page.click("#playBtn")
-            check(len(await page.evaluate("window.__starts")) == n_before, "muted: nothing is played")
-            await page.click("#muteBtn")
+            check(await page.locator("#muteBtn").count() == 0, "no Sound on/off button: the voice is always on")
 
             # ---------------------------------------------------------------- EDIT one line
             print("\n-- edit one line --")

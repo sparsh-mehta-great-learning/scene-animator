@@ -1,16 +1,22 @@
 # Intros and outros
 
 Every video gets a 30-second **intro** (the speaker, full screen, on camera) and a 30-second **outro** (one animated
-slide with a voice-over, the speaker in a picture-in-picture). They are made separately from the main video and never
-change it. First shipped for MAIA PreWork videos 03, 04, 06 and 07 (December 2026); those files are the worked examples.
+slide with a voice-over, the speaker in a picture-in-picture). **They are part of the segment's own video**: one
+`Segment{N}_video.html` / `.mp4` runs
+
+    blank intro slot (white, silent, no subtitles)  ->  the segment  ->  outro ("Key principles", Edge voice, gray PIP box)
+
+The intro slot is as long as the intro text takes to say at the profile's pace, plus two seconds; the editor lays the
+speaker's on-camera recording over it. The outro's gray box (bottom right) is where the editor lays the speaker's
+avatar PIP. `build_scenes.py` adds both whenever `segment{N}/intro_outro/` holds the two input files below.
 
 | | Intro | Outro |
 |---|---|---|
 | On screen | The speaker, full screen | One slide, "Key principles", speaker PIP bottom-right |
-| We produce | A text file the speaker reads | Slide + voice: player HTML, MP4, SRT, and the script as text |
+| We produce | A text file the speaker reads, and a blank slot of that length at the start of the video | The last scene of the video, voiced, with the gray PIP box |
 | Length | About 30 s, 65 to 88 words | About 30 s, 65 to 88 words |
 | Structure | Hello, Why it matters, The easy way through | Principles written down, Known to unknown, Output |
-| Tool | `scripts/intro_outro.py check-intro` | `scripts/intro_outro.py outro --build` |
+| Input | `segment{N}/intro_outro/Segment{N}_intro.txt` | `segment{N}/intro_outro/outro.yaml` |
 
 ## Design principles
 
@@ -18,7 +24,7 @@ change it. First shipped for MAIA PreWork videos 03, 04, 06 and 07 (December 202
 
 1. **Reusable in any order.** No pointer to another video: no "next", "up next", "in the previous video", no named
    follow-up. Each video can sit anywhere in any course. *(checker: ERROR)*
-2. **Thirty seconds.** 65 to 88 spoken words at the pipeline's pace (Edge voice at -10%, about 150 words a minute).
+2. **Thirty seconds.** 65 to 88 spoken words at the pipeline's pace (Edge voice at its natural pace, about 170 words a minute with pauses).
    *(checker: WARN outside the range)*
 3. **`references/writing.md` applies in full.** We-voice, with "you" at most twice and never as an instruction; no dashes;
    no digits (numbers spelled as spoken); no contrastive constructions ("not X but Y"); no evaluative filler; active
@@ -64,7 +70,7 @@ Voice-over rules:
 - Do not repeat the main video's closing line ("If you remember one thing...") word for word.
 - Avoid phrases the subtitle checker reads as commentary ("we can see"): say what happens ("Git shows it").
 
-On-screen rules (`writing.md`, "Slide text"):
+On-screen rules (`writing.md`, "On-screen text"):
 - Title "Key principles"; grey tagline = the video's title.
 - Card **head**: a label of 2 to 5 words, no full stop, 30 characters at most.
 - Card **body**: one complete sentence, capital first, full stop last, 75 characters at most. A sentence cannot start
@@ -75,7 +81,7 @@ On-screen rules (`writing.md`, "Slide text"):
 Layout (1920 x 1080, GL template; coordinates are fixed in the generated `scenes.js`):
 - Cards: x 100 to 1290, 140 high, 32 apart, from y 225 (three cards are centred on the same band).
 - Known to unknown: centred on x 1585, y 250 to 640.
-- **PIP corner, x 1340 to 1836 and y 740 to 1020 (about 480 x 270), stays empty.** The editor places the speaker there.
+- **PIP placeholder: a gray box at x 1450 to 1920 and y 820 to 1080 (470 x 260), flush with the bottom-right edges,** black at 20% opacity (#CCCCCC on white), the same box as the slide template's master. It is on screen for the whole outro; the avatar PIP is laid over it later. Keep everything else clear of it.
 - Colours from `GL.C` only; green appears once, on the check, because it means "done".
 
 Motion (anchored to subtitle lines with `h.seg`, so the picture follows the voice):
@@ -84,51 +90,54 @@ Motion (anchored to subtitle lines with `h.seg`, so the picture follows the voic
 - Output: the cards' blue outlines fade in and the check fades and drops in. Never scale an SVG group with CSS here: it
   scales from the canvas origin and flies off screen (caught by `verify.py check` as OUT OF AREA).
 
-Voice: same Edge voice and rate as the main video (default `en-US-AndrewMultilingualNeural`, `-10%`). If the speaker
+Voice: same Edge voice and rate as the main video (default `en-US-AndrewMultilingualNeural`, `+0%`). If the speaker
 records the outro in their own voice, use the outro script text and mute this track; the cards will then need retiming.
 
 ## How to make them
 
-1. **Write** all the intros and outro scripts as text first: `Segment{N}_intro.txt` (from `assets/intro-template.txt`)
-   and `outro_slide/outro.yaml` (from `assets/outro-example.yaml`). Check each:
+The segment's worker writes both, next to the segment, as part of the segment (the profile's `intro_outro: true` makes
+them required: `check_animate.py` fails a segment without them).
+
+1. **Write** `segment{N}/intro_outro/Segment{N}_intro.txt` (from `assets/intro-template.txt`) and
+   `segment{N}/intro_outro/outro.yaml` (from `assets/outro-example.yaml`; `module`, `segment` and `video_title` come
+   from the segment spec and can be left out). Check the intro on its own:
 
    ```
-   python <skill>/scripts/intro_outro.py check-intro <video>/intro_outro/Segment{N}_intro.txt
-   python <skill>/scripts/intro_outro.py outro       <video>/intro_outro/outro_slide        # rules only, writes spec
+   python <skill>/scripts/intro_outro.py check-intro <segment>/intro_outro/Segment{N}_intro.txt
    ```
 
-2. **Approve.** Show the user every intro and outro (script, card text, known and unknown labels) in one message. Revise
-   until approved. Read them aloud for the "AI-ish" tells.
-3. **Build** each outro (ffmpeg on PATH and internet for the Edge voice; on this machine ffmpeg is in
-   `C:\Users\<user>\miniconda3\Library\bin`):
+2. **Build** the segment as usual. The build checks both files (an error in either stops it), puts the blank intro
+   first and the outro last, voices the outro with the segment's Edge voice, and writes the animation of both to
+   `scenes/intro_outro.js` (generated; never edit it):
 
    ```
-   python <skill>/scripts/intro_outro.py outro <video>/intro_outro/outro_slide --build
-   python module-animator/pipelines/generate_scene_video.py <video>/intro_outro/outro_slide          # narrated MP4 + SRT
+   python <skill>/scripts/build_scenes.py   <segment>
+   python <skill>/scripts/check_animate.py  <segment> --review
+   python <skill>/scripts/verify.py check   <segment>/Segment{N}_video.html <segment>/scenes/script.json
+   python module-animator/pipelines/generate_scene_video.py <segment>          # narrated MP4 + SRT, intro and outro included
    ```
 
-   `--build` runs `build_scenes.py`, `check_animate.py` and `verify.py check`, and copies the player to
-   `intro_outro/Segment{N}_outro_video.html`. Copy the MP4 and SRT next to it as `Segment{N}_outro_video.mp4/.srt`.
-4. **Look** at the frames: `python <skill>/scripts/verify.py sheets <html> <folder>/scenes/script.json <folder>/_build/sheets`.
-   Check the last frame: every card visible, check mark on the stack, the PIP corner empty.
-5. **Hand over** per video, in `intro_outro/`: `Segment{N}_intro.txt`, `Segment{N}_outro_script.txt` (on-screen text
-   and voice-over, for a speaker who records it), `Segment{N}_outro_video.mp4`, `.srt`, `.html`. The `outro_slide/`
-   source folder stays with the sources and is not uploaded.
+3. **Look** at the intro and the outro's last frame:
+   `python <skill>/scripts/verify.py at <html> <segment>/scenes/script.json shots.png intro:0:5 outro:<last line>:3`.
+   The intro is plain white (no logo, title or footer); the outro shows every card, the check mark on the stack, and the
+   gray PIP box in the bottom-right corner with nothing over it.
+4. **Approve** at gate 2 with the segment: the user reads the intro text and watches the outro inside the video.
+5. **Hand over** with the segment: `Segment{N}_video.html`, `.mp4`, `.srt`, and `intro_outro/Segment{N}_intro.txt` for
+   the speaker. The subtitles start after the intro slot, because the intro is spoken on camera.
 
-Accepted warnings from `check_animate.py` on an outro: "under the 60s floor" (outros are 30 s by design) and "no
-top-level motif" (one slide has no motif). Anything else gets fixed.
+A stand-alone outro video is still possible (`python <skill>/scripts/intro_outro.py outro <folder> --build`, with a
+full `outro.yaml` in that folder), but the usual output is the one combined video.
+
+Accepted warning on an outro: "no top-level motif". Anything else gets fixed.
 
 ## Folder layout
 
 ```
-<video>/intro_outro/
-  Segment{N}_intro.txt              speaker reads this, on camera
-  Segment{N}_outro_script.txt       on-screen text + voice-over, as text
-  Segment{N}_outro_video.html       player: plays with voice, exports MP4 + SRT
-  Segment{N}_outro_video.mp4/.srt   rendered outro
-  outro_slide/
-    outro.yaml                      the only file to edit for the outro
-    segment{N}.yaml                 generated spec
-    scenes/scenes.js                generated animation
-    scenes/script.json, voice.json  generated by build_scenes.py
+segment{N}/
+  segment{N}.yaml, scenes/scenes.js      the segment (worker's files)
+  intro_outro/
+    Segment{N}_intro.txt                 the speaker reads this on camera; sets the blank slot's length
+    outro.yaml                           the outro: cards, known/unknown labels, voice-over cues
+  scenes/intro_outro.js                  generated by build_scenes.py: the blank intro and the outro animation
+  Segment{N}_video.html / .mp4 / .srt    ONE video: blank intro, the segment, the outro
 ```

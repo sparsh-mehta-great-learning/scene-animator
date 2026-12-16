@@ -36,7 +36,7 @@ def scene(layout, **kw):
 
 
 def spec(layouts, **top):
-    sp = {"profile": "ainp", "module": "Test", "segment": 1, "title": "Frame Test",
+    sp = {"profile": "ainp_sample", "module": "Test", "segment": 1, "title": "Frame Test",
           "voice_notes": ["Plain pace.", "Dates in full."],
           "slides": [scene(l) for l in layouts]}
     sp.update(top)
@@ -51,7 +51,7 @@ def errors_of(sp):
 
 
 # Profiles
-check("ainp profile loads", load("ainp")["unit"] == "Week")
+check("ainp profile loads", load("ainp_sample")["unit"] == "Week")
 try:
     load("nope")
     check("unknown profile refused", False)
@@ -75,18 +75,34 @@ check("agenda not second fails", any("scene 2 must be the `agenda`" in x for x i
 e, _ = errors_of(spec(["cover", "agenda", "two_card", "flow"]))
 check("missing summary fails", any("last scene must be the `summary`" in x for x in e))
 e, _ = errors_of(spec(["cover", "agenda", "two_card", "summary", "flow", "landing"]))
-check("final segment without three_column close fails", any("three_column" in x for x in e))
+check("final segment without a close scene fails", any("`close`" in x for x in e))
 e, _ = errors_of(spec(["cover", "agenda"] + ["two_card"] * 6 + ["summary"]))
 check("seven content scenes fail the cap of six", any("7 content scenes" in x for x in e))
 
-# Short scenes: a 60-word agenda is fine (24 s), a 60-word content scene is under the floor
+# Scene kinds (scene-kinds.md): the frame accepts `close`, and a bad kind is refused with the known kinds
+new_final = ["cover", "agenda", "definition", "summary", "close", "landing"]
+e, _ = errors_of(spec(new_final))
+check("final segment with a `close` scene passes the frame", not [x for x in e if x.startswith("frame")])
+e, _ = errors_of(spec(["cover", "agenda", "definition", "comparison", "process", "number", "excerpt", "summary"]))
+check("every teaching kind passes the frame", not [x for x in e if x.startswith("frame")])
+try:
+    spec(["cover", "agenda", "pie_chart", "summary"])
+    check("unknown scene kind refused", False)
+except B.SpecError as ex:
+    check("unknown scene kind refused", "definition" in str(ex))
+sp = spec(["cover", "agenda", "definition", "summary"])
+sp["slides"][2]["labels"] = ["A short label", "This label has far too many words in it"]
+_, w = errors_of(sp)
+check("a label over four words warns", any("far too many words" in x for x in w))
+
+# Short scenes: no minimum length. A 60-word agenda and a 60-word content scene are both fine
 short = " ".join(NAR.split()[:60])
 sp = spec(good)
 sp["slides"][1]["narration"] = short
 sp["slides"][2]["narration"] = short
 _, w = errors_of(sp)
 check("agenda uses the 20 to 60 s range", not any(x.startswith("scene 2 (agenda)") for x in w))
-check("content scene uses the 60 to 150 s range", any(x.startswith("scene 3 (two_card)") and "under" in x for x in w))
+check("a short content scene is not flagged (no floor)", not any("floor" in x for x in w))
 
 # Rule packs
 sp = spec(good)
@@ -95,6 +111,41 @@ sp["slides"][3]["left"] = {"head": "Old way", "body": "We sent the summary as JS
 e, _ = errors_of(sp)
 check("course_label pack fires in narration", any("scene 3 narration: labels a course convention" in x for x in e))
 check("dev_format pack fires on screen", any("scene 4 on-screen text: developer file format" in x for x in e))
+
+
+# Narration craft (narration-style.md): rules every program shares
+def narr_errs(extra, profile_packs=None):
+    sp = spec(good)
+    sp["slides"][2]["narration"] = NAR + " " + extra
+    e, w = errors_of(sp)
+    return [x for x in e if x.startswith("scene 3 narration")], [x for x in w if x.startswith("scene 3 narration")]
+e, _ = narr_errs("I have done this myself, and I will admit the part I never checked.")
+check("first person singular is an error", any("speaks as I" in x for x in e))
+e, _ = narr_errs('One practitioner put it this way: "I never trust the first draft."')
+check("an I inside a quotation is allowed", not any("speaks as I" in x for x in e))
+e, _ = narr_errs("We can leverage the cache to speed this up.")
+check("a machine or marketing word is an error", any("'leverage'" in x for x in e))
+e, _ = narr_errs("The harness decides what the agent may call.")
+check("harness is not banned (a taught subject)", not any("machine or marketing" in x for x in e))
+e, _ = narr_errs("Here's the thing about retries, they cost money.")
+check("AI-speak is an error", any("sounds generated" in x for x in e))
+e, w = narr_errs("Did the check pass? It did not.")
+check("a question answered by a negated fragment is an error", any("negated fragment" in x for x in e))
+_, w = narr_errs("The report was written by the analyst on Friday.")
+check("passive voice is a warning", any("passive voice" in x for x in w))
+sp = spec(good)
+for i in (1, 2, 3):
+    sp["slides"][i]["narration"] = NAR + " In other words, simply put. In other words, again. In other words, once more."
+_, w = errors_of(sp)
+check("marker overuse warns for the segment", any("'in other words' appears" in x for x in w))
+sp = spec(good)
+sp["slides"][2]["narration"] = NAR + " In 2026 the cost fell, and today it is lower."
+sp["_profile"]["rule_packs"] = ["evergreen"]
+e, _ = errors_of(sp)
+check("evergreen pack fires only when switched on", any("dates the recording" in x for x in e))
+sp["_profile"]["rule_packs"] = []
+e, _ = errors_of(sp)
+check("evergreen pack is off by default", not any("dates the recording" in x for x in e))
 
 # refs alias and provenance
 sp = spec(good, topic="A topic", learning_outcomes=["Do a thing (supported)"])
@@ -109,7 +160,7 @@ with tempfile.TemporaryDirectory() as d:
     t = out.read_text(encoding="utf-8")
     check("provenance lists topic and outcomes", "- Topic: A topic" in t and "Do a thing" in t)
     check("provenance has no hook section", "Hook" not in t)
-check("script.json carries profile voice", B.to_script(sp)["edge_voice"] == load("ainp")["voice"]["edge_voice"])
+check("script.json carries profile voice", B.to_script(sp)["edge_voice"] == load("ainp_sample")["voice"]["edge_voice"])
 
 # intake.py check on a hand-written file
 with tempfile.TemporaryDirectory() as d:
@@ -117,13 +168,13 @@ with tempfile.TemporaryDirectory() as d:
     f.write_text("# Module inputs\n\n## Week\n\n3\n\n## Week name\n\nTest Week\n\n## Learning outcomes\n\n"
                  "1 - Do one thing.\n2 - Do another.\n\n## Conceptual topics\n\n1 - First: a; b\n2 - Second\n\n"
                  "## Tools\n\nClaude, ChatGPT\n\n## Hands-on exercises\n\n1. An exercise\nFunction: Finance\n", encoding="utf-8")
-    r = subprocess.run([sys.executable, str(HERE / "intake.py"), "check", "--profile", "ainp", str(f)],
+    r = subprocess.run([sys.executable, str(HERE / "intake.py"), "check", "--profile", "ainp_sample", str(f)],
                        capture_output=True, text=True, encoding="utf-8")
     info = json.loads(r.stdout)
     check("intake check passes a complete file", r.returncode == 0 and info["topics"] == ["First: a; b", "Second"])
     check("intake check reads deferred titles", info["deferred"]["Hands-on exercises"] == ["An exercise"])
     f.write_text("# Module inputs\n\n## Week\n\n3\n", encoding="utf-8")
-    r = subprocess.run([sys.executable, str(HERE / "intake.py"), "check", "--profile", "ainp", str(f)],
+    r = subprocess.run([sys.executable, str(HERE / "intake.py"), "check", "--profile", "ainp_sample", str(f)],
                        capture_output=True, text=True, encoding="utf-8")
     check("intake check fails a file missing sections", r.returncode == 1)
 

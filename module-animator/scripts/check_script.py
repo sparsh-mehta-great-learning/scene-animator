@@ -293,7 +293,8 @@ def main():
     err = lambda m: errors.append(m)
     warn = lambda m: warns.append(m)
 
-    scenes = script.get("scenes") or []
+    # the blank intro and the outro are checked by intro_outro.py's own rules; this checks the segment between them
+    scenes = [s for s in script.get("scenes") or [] if s.get("id") not in ("intro", "outro")]
     if not scenes:
         raise SystemExit("script.json has no scenes")
     motif = (script.get("motif") or "").strip().lower()

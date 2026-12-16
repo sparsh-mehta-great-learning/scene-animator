@@ -28,20 +28,20 @@ DEFAULTS = {
     "audience": "",
     "module_close_readers": [],
     "limits": {
-        "wpm": 150,
-        "segment_minutes": [3, 8],
-        "content_scene_seconds": [60, 150],
-        "short_scene_seconds": {"agenda": [20, 60], "summary": [20, 60], "landing": [0, 60]},
+        "wpm": 170,
+        "segment_minutes": [0, 8],          # ceilings only: no minimum length
+        "content_scene_seconds": [0, 90],
+        "short_scene_seconds": {"agenda": [0, 60], "summary": [0, 60], "landing": [0, 60], "list": [0, 60], "close": [0, 60]},
         "content_scenes_max": 6,
     },
-    "voice": {"edge_voice": "en-US-AndrewMultilingualNeural", "edge_rate": "-10%"},
+    "voice": {"edge_voice": "en-US-AndrewMultilingualNeural", "edge_rate": "+0%"},
     "rule_packs": [],
     "writing_additions": None,            # file in the profile folder, read after references/writing.md
     "research_prompt": None,              # file in the profile folder: the program's research prompt template
     "seed_material": [],
     "intro_outro": False,
 }
-KNOWN_PACKS = {"course_label", "dev_format"}
+KNOWN_PACKS = {"course_label", "dev_format", "evergreen"}
 
 
 class ProfileError(Exception):

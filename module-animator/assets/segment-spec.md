@@ -1,16 +1,18 @@
 # The segment spec (animated)
 
-A worker writes one YAML file per segment, `segment{N}/segment{N}.yaml`, and never touches the generated files by hand. `scripts/build_scenes.py` turns the spec into `scenes/script.json` (one scene per slide, one subtitle line per cue), `Segment{N}_video_script.md`, `Segment{N}_video_provenance.md` and the player, `Segment{N}_video.html`, which bundles `scenes/scenes.js` (the animation, written by the worker). `assets/example-segment.yaml` shows every layout once (a gallery, so it breaks the frame's caps on purpose); a real segment follows the frame in `references/segment-planning.md`. `references/scene-design.md` says how each layout becomes a scene.
+A worker writes one YAML file per segment, `segment{N}/segment{N}.yaml`, and never touches the generated files by hand. `scripts/build_scenes.py` turns the spec into `scenes/script.json` (one scene per slide, one subtitle line per cue), `Segment{N}_video_script.md`, `Segment{N}_video_provenance.md` and the player, `Segment{N}_video.html`, which bundles `scenes/scenes.js` (the animation, written by the worker). `assets/example-segment.yaml` shows every scene kind once (a gallery, so it breaks the frame's caps on purpose); a real segment follows the frame in `references/segment-planning.md`. `references/scene-design.md` says how each kind becomes a scene.
 
 ## Fields for the animation and the voice
 
 | Where | Field | Meaning |
 |---|---|---|
 | top level | `motif` | optional; one word the segment is built around, required in the first scene and the last scene's lines when set |
-| top level | `edge_rate` | optional; Edge speaking rate (default: the profile's `voice.edge_rate`, `-10%`, about 155 words a minute); `-5%` is brisker, `-15%` slower |
+| top level | `edge_rate` | optional; Edge speaking rate (default: the profile's `voice.edge_rate`, `+0%`, Edge's natural pace); a negative rate stretches the audio and sounds slowed down, so use it only for one hard passage |
 | top level | `edge_voice` | optional; the Edge voice for this segment (default: the profile's `voice.edge_voice`); keep it the same across a module |
 | top level | `pronounce` | optional map, written form to spoken form (`SpaceXSI: "Space X S I"`); every voice reads the spoken form, the subtitle shows the written one |
-| slide | `tagline` | grey line under the scene title, 65 characters or fewer; falls back to `subheader`, the cover `subtitle` or `takeaway` when one of them is 90 characters or fewer |
+| slide | `tagline` | grey line under the scene title, 65 characters or fewer |
+| slide | `idea` | optional; one line saying the one visual idea (what moves, what the learner sees); audit only, never drawn |
+| slide | `labels` | optional; the scene's on-screen labels, one to four words each; the checker warns on a longer one |
 | slide | `cues` | list of `{text, beat, dur?}`: the narration split into subtitle lines of 70 characters or fewer, each with the visual beat it triggers. Joined with spaces, the texts must equal the narration. `build_scenes.py <folder> --suggest` writes a first split |
 | slide | `scene_id` | optional JavaScript identifier for `SCENES.<id>`; default `s01`, `s02`, ... |
 
@@ -19,7 +21,7 @@ On screen, the scene decides sizes (`references/animation-patterns.md`). The rul
 ## Top level
 
 ```yaml
-profile: ainp                         # required: profiles/<name>/profile.yaml (limits, rule packs, voice defaults)
+profile: ainp_sample                         # required: profiles/<name>/profile.yaml (limits, rule packs, voice defaults)
 module: Building Custom Agents        # module title (the unit name), appears on the cover label
 segment: 2                            # integer, drives every filename
 title: Flare Versus Sunburst          # two to four words
@@ -38,11 +40,11 @@ slides:
 ## Every slide
 
 ```yaml
-  - layout: two_card                  # one of the layouts below
+  - layout: comparison                # one of the scene kinds below
     title: What changed between versions
-    subheader: Optional one-line sub-header under the title
-    takeaway: The tool now edits the picture we approved instead of replacing it.   # optional band; one complete sentence
-    note: Optional caption in the caption row. Source notes go here.
+    tagline: The tool now edits the picture we approved   # grey line under the title
+    idea: Two pictures face each other; the old one is replaced whole, the new one is edited in place
+    labels: [Old version, New version, New picture, Same picture]
     narration: >
       One paragraph. No line breaks inside it. The first eight words are distinctive
       and contain no digits. Numbers and dates are spelled out as spoken.
@@ -58,42 +60,29 @@ slides:
         monitor: true                 # forces a MONITOR caption onto the slide
 ```
 
-`narration` and `layout` are required on every slide. A slide may carry only the fields listed for its layout plus `note`, `narration` and `sources`, and every content layout may add `subheader` and `takeaway` (the cover cannot); the builder refuses any other field by name, so a misspelling is never dropped silently. `sources` is required on any slide that carries digits anywhere (slide text or narration); the build fails without it. `title` is required on every layout except `landing` (where it defaults to "One thing to keep") and `cover` (where it is the segment title).
+`narration` and `layout` (the scene kind) are required on every scene. `title` is required on every kind except `landing` (where it defaults to "One thing to keep") and `cover` (where it is the segment title). `sources` is required on any scene that carries digits anywhere (on-screen text or narration); the build fails without it. A scene has no fixed content fields: the objects and labels are drawn in `scenes.js`, and the spec records them in `labels`.
 
-## Slide text stands alone
+## On-screen text stands alone
 
-The rules for slide text are in `references/writing.md`, "Slide text". The builder applies the mechanical ones before any deck exists and refuses the spec, naming the slide and the field, when:
+The rules for on-screen text are in `references/writing.md`, "On-screen text". The checker warns when a label in `labels` is longer than four words, and the on-screen text of every scene is scanned for the profile's rule packs (for example developer file formats).
 
-- `takeaway` is not one complete sentence of six words or more, written as a plain string;
-- a body line (card `body`, cell `body`, list item `body`, a bullet, a callout, a two-number `label`, the pivotal `statement` and `consequence`, the flow `footer`, the landing `text`) does not read as a standalone sentence: no terminal stop, no capital, a label and a colon, or a bare quote;
-- a milestone `label` or the stat `caption` lacks a terminal stop.
+## Scene kinds
 
-The checker then warns on a bare word in a table cell outside the first column, fails a cell written as "Label: value", and warns when a card-style slide falls under its body-word floor (`references/slide-elements.md`, "Word budget").
+| `layout` | The scene shows | `labels` |
+|---|---|---|
+| `cover` | the segment title and a short sequence of objects that tells the opening situation; `subtitle` and `label` optional | the objects' names |
+| `agenda` | three to five numbered chips, one per item; `bullets` holds the items (sentences that name their objects) | the chips' short names |
+| `list` | up to six short lines (the module objectives); `bullets` holds them | the lines |
+| `definition` | one example object working, then the term and its short definition | the term and the definition label |
+| `comparison` | two cards facing each other, up to five short rows | each card's head and its rows |
+| `process` | objects along a dotted path, one step per line (five steps at most); `loop_back` optional | the steps' names |
+| `number` | one figure large with its label | the label |
+| `excerpt` | five to fifteen lines of text or code in a panel, one callout per line group | the callouts |
+| `summary` | the points built one per line | one short label per point |
+| `close` | three columns, one takeaway per reader the profile names | the readers and takeaways |
+| `landing` | the closing sentence built clause by clause; `text` | none |
 
-## Layout fields
-
-| `layout` | Fields |
-|---|---|
-| `cover` | `title`, `subtitle` (optional, the experience line for segment 1), `label` (optional, defaults to the module title; never a segment number) |
-| `agenda` | `bullets` (3 to 5 sentences that name their objects), `intro` (optional, defaults to "In this segment we will:") |
-| `bullets` | `bullets` (list, 1 to 6), `intro` (optional introductory line above the bullets, without a bullet; it may end with a colon) |
-| `two_card` | `left: {head, body, lede?}`, `right: {head, body, lede?}`. `body` is a string or a list of sentences. |
-| `three_column` | `columns`: list of exactly 3 `{head, body, lede?}` |
-| `grid_2x2` | `cells`: list of exactly 4 `{head, body, warn?, warn_label?}` |
-| `numbered_list` | `items`: list of 3 to 5 `{head, body?}` |
-| `table` | `columns`: 3 header labels; `rows`: 2 to 8 lists of 3 cells |
-| `stat_hero` | `number`, `caption` |
-| `two_number` | `before: {value, label}`, `after: {value, label}` |
-| `pivotal_moment` | `date`, `statement`, `consequence` |
-| `timeline` | either `milestones`: 3 to 6 `{date, label}`, or `tracks`: exactly 2 `{name, milestones}` (3 or more each) |
-| `flow` | `nodes`: 3 to 5 strings; `loop_back` (bool); `footer` (optional) |
-| `artifact` | `image`: png or svg path relative to the spec; `callouts`: 3 to 5 strings |
-| `summary` | `bullets` (3 to 5 complete sentences, each a point taught earlier), `intro` (optional) |
-| `landing` | `text`; `title` optional |
-
-The optional `takeaway` on any content layout is one sentence, a plain string; see `references/writing.md`, "Slide text".
-
-Triggers and guards for choosing a layout are in `references/slide-elements.md`. The `refs` naming convention is in `references/provenance.md` (older specs call the field `briefs`; both are read).
+`references/scene-kinds.md` says when to use each. The slide pipeline's layouts (`bullets`, `two_card`, `three_column`, ...) are still accepted so a converted segment builds, and are not used in new modules.
 
 ## YAML pitfalls
 

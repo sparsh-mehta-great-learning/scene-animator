@@ -11,7 +11,7 @@
   // at a sentence end), so the listener has time to read the line and watch what it built. A cue's own `gap` (set by
   // module-animator/pipelines/generate_scene_video.py for its silent render) wins; otherwise GAP.
   const EMB = !!(window.__VOICE__ && window.__VOICE__.scenes);
-  const PAD_BEFORE = 0.8, PAD_AFTER = 1.5, GAP = 0.3, WPS = 2.4, MAXCH = 70, FPS = 60;
+  const PAD_BEFORE = 0.5, PAD_AFTER = 1.0, GAP = 0.3, WPS = 2.4, MAXCH = 70, FPS = 60;
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
   const NS = 'http://www.w3.org/2000/svg';
   // Standalone = one self-contained preview.html (no server): edits in the browser, MP4 + SRT made in the page.
@@ -22,7 +22,7 @@
   const $ = id => document.getElementById(id);
   const stage = $('stage'), svgRoot = $('svg');
   let script = null, SC = [], total = 0, t = 0, playing = false, rate = 1, lastTs = 0;
-  let muted = false, showSubs = true, busy = false, saveTimer = null, curSceneId = null, subCue = null;
+  let showSubs = true, busy = false, saveTimer = null, curSceneId = null, subCue = null;
   const runtimes = new Map();
   let durOverride = null;   // Map(cue -> seconds): set only during the voice-over export (every line lasts as long as its voice)
   // Live voice preview: spoken clips kept by key (engine + voice + speed + text), so a line whose text is edited loses its clip
@@ -128,7 +128,7 @@
   function syncAudio() {
     syncLive(playing);
     let want = null;
-    if (playing && !muted && !EXPORT) {
+    if (playing && !EXPORT) {
       const sc = SC[sceneIndexAt(t)], local = t - sc.start;
       const c = sc.cues.find(c => local >= c.start && local < c.end && voiced(c.q));
       if (c) want = { c, off: local - c.start, url: '/p/' + c.q.audio };
@@ -816,7 +816,7 @@
   // Called with every tick and seek: play the clip of the line the timeline is in, at the right offset; stop when paused.
   function syncLive(on) {
     let want = null;
-    if (on && !muted && !EXPORT && liveClips.size && SC.length) {
+    if (on && !EXPORT && liveClips.size && SC.length) {
       const sc = SC[sceneIndexAt(t)], local = t - sc.start;
       const c = sc.cues.find(c => local >= c.start && local < c.end), clip = c && liveClip(c.q);
       if (clip) want = { q: c.q, clip, off: (local - c.start) };
@@ -948,7 +948,6 @@
   $('playBtn').onclick = () => { liveCtx(); setPlaying(!playing); };
   $('scrub').oninput = e => { render(e.target.value / 10000 * total); syncAudio(); };
   $('rate').onchange = e => { rate = Number(e.target.value); stopLive(); syncAudio(); };
-  $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? 'Sound off' : 'Sound on'; syncAudio(); };
   $('subBtn').onclick = () => { showSubs = !showSubs; $('subBtn').textContent = showSubs ? 'Subtitles on' : 'Subtitles off'; render(t); };
   document.addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;

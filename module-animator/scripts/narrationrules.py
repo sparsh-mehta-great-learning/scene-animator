@@ -44,7 +44,7 @@ HANDS_ON = [(r"\bhands[- ]on\b", "hands-on")]
 # ---------------------------------------------------------------------------
 # Rule packs: a profile lists the ones it wants in `rule_packs`. Each applies to narration and on-screen text.
 # ---------------------------------------------------------------------------
-# Course conventions are stated, never labelled (profiles/ainp/writing.md).
+# Course conventions are stated, never labelled (profiles/ainp_sample/writing.md).
 COURSE_LABEL = [
     (r"\b(the|this|our) course'?s?\b(?! of (action|events|treatment|study|the))", "the course / the course's"),
     (r"\bcourse (framework|template|rule|convention|guidance|material)s?\b", "course framework"),
@@ -53,7 +53,7 @@ COURSE_LABEL = [
     (r"\brules? of thumb\b", "rule of thumb"),
     (r"\bno outside source\b", "no outside source"),
 ]
-# Enterprise readers do not work in developer file formats (profiles/ainp/writing.md).
+# Enterprise readers do not work in developer file formats (profiles/ainp_sample/writing.md).
 DEV_FORMAT = [
     (r"\bmark ?down\b", "markdown"),
     (r"\bjson\b", "JSON"),
@@ -63,9 +63,19 @@ DEV_FORMAT = [
     (r"\bcode blocks?\b", "code block"),
     (r"\.md\b", ".md file"),
 ]
+# Recordings watched for years: no dates, no "today", no forecasts. Off by default, because a program about fast-moving
+# tools (named models, dated figures) needs them; a program with lasting content switches it on.
+EVERGREEN = [
+    (r"\b(19|20)\d\d\b", "a year in digits"),
+    (r"\b(nineteen|twenty) (hundred|(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ]\w+|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|oh \w+)\b", "a year in words"),
+    (r"\b(currently|nowadays|these days|at the moment|as of (now|today|this writing)|right now|the latest|up to date)\b", "currently / nowadays"),
+    (r"\btoday\b", "today"),
+    (r"\bby (the year )?(twenty|20)\w*\b", "a forecast"),
+]
 PACKS = {
     "course_label": (COURSE_LABEL, "labels a course convention"),
     "dev_format": (DEV_FORMAT, "developer file format"),
+    "evergreen": (EVERGREEN, "dates the recording"),
 }
 
 
@@ -115,3 +125,94 @@ def label_opener(nar):
 
 def snippet(body, m, pad=12):
     return body[max(0, m.start() - pad):m.end() + pad].strip()
+
+
+
+# ---------------------------------------------------------------------------
+# Narration craft (references/narration-style.md): shared by every program, from the natural-narration-script skill.
+# ---------------------------------------------------------------------------
+QUOTED = re.compile(r"[\"\u201c][^\"\u201d]{0,300}[\"\u201d]")
+# The narration speaks as "we". A practitioner's own quoted words may say I.
+FIRST_SINGULAR = re.compile(r"\b(I|I'll|I'd|I've|I'm|me|my|mine|myself|let me)\b|\bLet me\b")
+# Words that read as machine-written or as marketing. "harness" and "unlock" are left out on purpose: a harness is a
+# subject this skill teaches. evaluative filler (impressive, seamless, ...) is in textrules.EVALUATIVE.
+BANNED_WORDS = ["leverage", "leveraging", "empower", "delve", "holistic", "synergy", "paradigm", "streamline", "elevate",
+                "unpack", "deep dive", "dive into", "game-changer", "navigate the landscape", "fast-paced world",
+                "in conclusion", "to sum up"]
+# Phrases that sound generated. ERROR: unambiguous.
+AI_SPEAK = [
+    (r"\bhere'?s the (thing|catch|point|trap|part|real)\b|\bhere is the (thing|catch|point|trap|part|real)\b", "here's the thing"),
+    (r"\bthe (catch|trap|twist|real question|real issue|uncomfortable truth)\b( is|:)", "the catch is"),
+    (r"\bnotice (that|how)\b", "notice that"),
+    (r"\b(quietly|surprisingly)\b", "quietly / surprisingly"),
+    (r"\bexactly (why|what|where|how)\b", "exactly why"),
+    (r"\b(it turns out|let that sink in|make no mistake|the truth is|needless to say|at the end of the day)\b", "stock phrase"),
+    (r"\?\s+(No|Not at all|Not quite|Not so|Not really|It does not|It did not|It is not|It isn't|Rarely|Never)[.,!]", "a question answered by a negated fragment"),
+]
+# Phrases that often are, but need a reading. WARN.
+AI_SPEAK_SOFT = [
+    (r"\binstead of\b", "instead of (contrast?)"),
+    (r"\bthe (point|part|thing|question) (is|here is)\b", "the point is"),
+    (r"\bmore than you (might )?(think|expect)\b", "more than you think"),
+]
+# Dr. Sarkar's markers belong to the voice at about his rate; flagged when one segment overuses them.
+MARKER_CAPS = {r"\bin other words\b": ("in other words", 2), r"\bsimply\b": ("simply", 3),
+               r"\bso far,? so good\b": ("so far, so good", 1), r"\btry (this|it|them) out\b": ("try this out", 1)}
+FILLER = re.compile(r"\b(um|uh|erm)\b|,\s*you know\s*,|(^|[.?!]\s+)you know,", re.I)
+PASSIVE = re.compile(r"\b(is|are|was|were|been|being|be|gets|got|get|getting)\s+(?:\w+ly\s+)?"
+                     r"(\w+ed|written|read|seen|done|made|built|given|taken|shown|known|held|sent|paid|caught|"
+                     r"found|chosen|told|left|kept|brought|bought|sold|signed|run)\b(?!\s+(that|about|in|with|of)\b)", re.I)
+ADJ_OK = {"tired", "worried", "interested", "used", "supposed", "based", "concerned", "involved", "connected", "designed",
+          "trained", "excited", "required", "related", "allowed", "needed", "expected", "limited", "supervised",
+          "unsupervised", "labelled", "labeled", "stored", "saved", "logged", "called", "named", "listed", "agreed", "closed",
+          "open", "finished", "done", "ready", "set", "sure"}
+SENTENCE = re.compile(r"[^.!?]+[.!?]+")
+
+
+def scan_craft(nar):
+    """Per-scene craft findings: list of (level, text). `level` is "error" or "warn"."""
+    out, low = [], nar.lower()
+    outside = QUOTED.sub(" ", nar)
+    for m in FIRST_SINGULAR.finditer(outside):
+        out.append(("error", f"speaks as I ({m.group(0)}): \"{snippet(outside, m)}\"; the narration speaks as we"))
+        break
+    for w in BANNED_WORDS:
+        if re.search(r"\b" + re.escape(w) + r"\b", low):
+            out.append(("error", f"machine or marketing word '{w}'"))
+    for pat, name in AI_SPEAK:
+        m = re.search(pat, nar, re.I)
+        if m:
+            out.append(("error", f"sounds generated ({name}): \"{snippet(nar, m)}\"; state the point in a plain sentence"))
+    for pat, name in AI_SPEAK_SOFT:
+        m = re.search(pat, nar, re.I)
+        if m:
+            out.append(("warn", f"may sound generated or contrastive ({name}): \"{snippet(nar, m)}\""))
+    m = FILLER.search(nar)
+    if m:
+        out.append(("warn", f"vocal filler: \"{snippet(nar, m)}\""))
+    for m in PASSIVE.finditer(outside):
+        if m.group(2).lower() not in ADJ_OK:
+            out.append(("warn", f"passive voice? name who acts: \"{snippet(outside, m, 15)}\""))
+            break
+    sents = [x.strip() for x in SENTENCE.findall(nar) if x.strip()]
+    if len(sents) >= 4:
+        avg = sum(len(x.split()) for x in sents) / len(sents)
+        if avg > 24:
+            out.append(("warn", f"sentences average {avg:.0f} words; the spoken rhythm is about fifteen, so split the long ones"))
+        elif avg < 9:
+            out.append(("warn", f"sentences average {avg:.0f} words; a run of clipped sentences sounds machine-made, so join some"))
+    return out
+
+
+def segment_craft(nars, lays):
+    """Whole-segment craft findings (warnings): marker overuse, and a segment with almost no self-posed questions."""
+    out, text = [], " ".join(nars).lower()
+    for pat, (name, cap) in MARKER_CAPS.items():
+        n = len(re.findall(pat, text))
+        if n > cap:
+            out.append(f"'{name}' appears {n} times in this segment; the voice keeps it to {cap} at most")
+    content = [n for n, lay in zip(nars, lays) if lay not in ("cover", "agenda", "list", "summary", "close", "three_column", "landing")]
+    asking = sum("?" in n for n in content)
+    if content and asking * 2 < len(content):
+        out.append(f"only {asking} of {len(content)} content scenes pose a question and answer it; the teaching voice asks one or two a scene")
+    return out

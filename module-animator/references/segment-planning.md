@@ -40,7 +40,7 @@ Three tables open the plan, in this order.
 
 | Signal | What to extract | What it decides |
 |---|---|---|
-| Framework cardinality | how many distinct parts each topic's core idea has (2, 3, 4, 5, 6, none) | which layouts are in or out for that segment (a 2x2 needs exactly four peers, a numbered list three to five) |
+| Framework cardinality | how many distinct parts each topic's core idea has (2, 3, 4, 5, 6, none) | which scene kinds are in or out for that segment (a 2x2 needs exactly four peers, a numbered list three to five) |
 | Terms to define | the terms each topic introduces | the teaching slide that defines them before first use |
 | Chronology | dated events, how many, how many threads | whether a timeline is earned, one rail or two, or a single pivotal moment |
 | Binaries | genuine either/or contrasts | where a `two_card` carries the idea |
@@ -52,7 +52,7 @@ Three tables open the plan, in this order.
 
 ## Step 3: spine
 
-A module is a sequence of segments, one per conceptual topic, in the inputs' order. Each segment is a self-contained animated video, within the profile's `segment_minutes` (default 3 to 8 minutes of speech at 150 words per minute).
+A module is a sequence of segments, one per conceptual topic, in the inputs' order. Each segment is a self-contained animated video, no longer than the profile's `segment_minutes` cap (default 8 minutes of speech). There is no minimum: a segment is as long as its topic needs to be taught fully, and never padded to reach a time.
 
 - Never merge two topics into one segment, even when they are short or closely linked; link them through the hand-off instead.
 - Split a topic into two segments only when its subtopics will not fit the profile's `content_scenes_max` (default six) content slides. Title the halves by content, never "part one" and "part two".
@@ -68,46 +68,47 @@ Deferred work is planned and built by another process. Every item in the profile
 
 ### The segment frame
 
-Every segment uses the same frame (`check_animate.py` fails a spec that breaks it):
+Every segment uses the same frame (`check_animate.py` fails a spec that breaks it). Every scene is one visual idea (`scene-kinds.md`).
 
-| Position | Layout | Job | Narration |
+| Position | Kind | Job | Narration |
 |---|---|---|---|
-| 1 | `cover` | a situation the learner recognises, and the question it raises | 150 to 165 words |
-| 2 | `agenda` | three to five things this segment will do, as sentences that name their objects; the definitions item lists every term slide 3 defines | 80 to 110 words, 20 to 60 seconds |
-| 3 to 6 or 7 | content layouts | teaching, mechanism, examples, click | 150 to 165 words each |
-| last | `summary` | three to five one-sentence points the segment established | 100 to 140 words, closing on the landing beat and the hand-off |
+| 1 | `cover` | a situation the learner recognises, and the question it raises (the intro) | up to about 190 words |
+| 2 | `agenda` | three to five things this segment will do, as sentences that name their objects; the definitions item lists every term scene 3 defines | up to about 110 words, at most 60 seconds |
+| 3 to 9 | teaching kinds (`definition`, `comparison`, `process`, `number`, `excerpt`) | teaching (the explanation), mechanism, worked examples, click | up to about 190 words each, as long as the idea needs |
+| last | `summary` | three to five one-sentence points the segment established (the follow-up) | up to about 140 words, closing on the landing beat and the hand-off |
 
-The final segment places the summary before two more slides: the module close (`three_column`, one column per reader, the big idea as the takeaway band) and the module's one `landing` slide.
+The final segment places the summary before two more scenes: the module close (`close`, one column per reader, the big idea in the tagline) and the module's one `landing` scene.
 
-**Runtime arithmetic.** Eight minutes is 1,200 words. Six content slides at about 155 words (930), an agenda (about 95) and a summary (about 120) come to about 1,145 words, 7.6 minutes. So a segment holds at most six content slides, the cover included. When a topic has more material than that, fold the lowest-priority slide into a neighbour's narration and record it under "Folded in" in the plan; split the topic only when folding would leave a subtopic without a slide.
+**Runtime arithmetic.** Words per scene come from the profile's `wpm`; at 170 words a minute a scene of 175 words lasts about a minute. The content decides the scene count: one scene per idea the topic needs (definitions, each link of the mechanism, the worked example). The profile's `content_scenes_max` and `segment_minutes` are ceilings only; a topic that is taught fully in fewer scenes or fewer minutes is finished. Never add a scene, or words, to reach a time. When a topic has more material than fits, fold the lowest-priority scene into a neighbour's narration and record it under "Folded in" in the plan; split the topic only when folding would leave a subtopic without a scene.
 
-**Inside the content slides:**
+**Inside the teaching scenes:**
 
-- Segment 1 carries a module objectives slide (`bullets`, "By the end of this module we will be able to:") right after its agenda, restating the learning outcomes in six bullets or fewer.
-- The first content slide after the agenda in every segment defines the topic's terms (`three_column` for three terms, `two_card` for a formal definition against its neighbour, an `artifact` for nested terms), unless the cover and agenda already carry them.
-- Then the mechanism, one link per slide, with at least one worked example told in full. The course framework's own examples come before any illustrative scenario a brief wrote.
+- Segment 1 carries a module objectives scene (`list`, "By the end of this module we will be able to:") right after its agenda, restating the learning outcomes in six lines or fewer.
+- The first teaching scene after the agenda in every segment defines the topic's terms: one `definition` scene per term (up to three small terms in one scene, each with its own example object), unless the cover and agenda already carry them.
+- Then the mechanism, one link per scene (a `process` scene or a sequence of them), with at least one worked example told in full as objects that act. The program's own examples come before any illustrative scenario a brief wrote.
 - A click only where reconciliation lists a genuine reversal for the topic. Without one, the mechanism runs into the summary.
 
-For every slide record: beat, content signal, layout (by trigger, see `slide-elements.md`), what goes on screen phase by phase (two to four pictures the scene builds through, `scene-design.md`; for the agenda, the items written out with the terms named), which brief passages the narration draws on (first few words; never a heading), and the provenance level (both briefs, one brief, contradicted, MONITOR). Agenda and summary slides draw on the plan itself and on the segment's own slides.
+For every scene record: beat, content signal, kind (by what the idea is, `scene-kinds.md`), **the one visual idea** (what moves and what the learner sees), the labels on screen (one to four words each), which brief passages the narration draws on (first few words; never a heading), and the provenance level (both briefs, one brief, contradicted, MONITOR). Agenda and summary scenes draw on the plan itself and on the segment's own scenes.
 
-Layout is chosen by content signal, never by position. Within a segment, vary the layout when the parts differ in kind. If three consecutive content slides would all be two cards, one of them is really an object or a figure.
+Kind is chosen by what the idea is, never by position. Within a segment, vary the kind when the ideas differ. If three consecutive scenes would all be two cards facing each other, one of them is really a process or a figure.
 
 The final segment carries the module-close block: the big idea in one sentence, three one-line takeaways (one for each reader in the profile's `module_close_readers`), and the landing line.
 
 ## Step 5: write the plan
 
-Use `assets/segment-plan-template.md`. The plan goes to the user for approval before any segment folder exists.
+Use `assets/module-plan-template.md` for the module-level plan (`plan/segment-plan.md`) and `assets/segment-plan-template.md` for each segment (`plan/segment_plans/segment{M}.md`). A segment plan holds only its own segment, plus the few facts it needs from the module-level plan, so a worker reads one file and not the whole module. The plans go to the user for approval before any segment folder exists.
 
 ## Validity checks before presenting the plan
 
 - Every conceptual topic in the inputs has a segment, in the inputs' order, and no segment carries two topics.
-- Every subtopic has a slide; every learning outcome has a segment.
-- Every segment has a cover, an agenda as slide 2, at most six content slides including the cover, and a summary.
-- Every agenda's definitions item names the terms its teaching slide defines.
+- Every subtopic has a scene; every learning outcome has a segment.
+- Every segment has a cover, an agenda as scene 2, at most the profile's content scenes including the cover, and a summary.
+- Every agenda's definitions item names the terms its definition scenes define.
 - No slide plan breaks a rule in the profile's `writing.md` (for AINP: a labelled course convention, a developer file format).
-- Segment 1 slide 1 names an experience, not a product; segment 1 carries the module objectives slide.
-- Every slide names a brief passage, not a heading (agenda and summary excepted).
-- Exactly one `landing` layout, on the module's last slide.
-- Every MONITOR claim placed on a slide is marked MONITOR in the plan.
-- Every deferred item from the inputs is under "Deferred"; no slide and no narration carries one.
-- Runtime per segment within the profile's `segment_minutes` by the arithmetic above.
+- Segment 1 scene 1 names an experience, not a product; segment 1 carries the module objectives scene.
+- Every scene names a brief passage, not a heading, and one visual idea (agenda, list and summary excepted).
+- Exactly one `landing` scene, on the module's last scene.
+- Every MONITOR claim placed on a scene is marked MONITOR in the plan.
+- Every deferred item from the inputs is under "Deferred"; no scene and no narration carries one.
+- Runtime per segment under the profile's `segment_minutes` cap; no minimum, and no scene or narration added only to reach a time.
+- Every segment still teaches as a teacher does: the cover introduces the topic, the teaching scenes explain it (terms, then mechanism) with at least one worked example told in full, and the summary follows up and hands off.

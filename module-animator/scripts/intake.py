@@ -2,9 +2,9 @@
 """
 intake.py: the one input every run starts from, {unit}/module-inputs.md.
 
-    python intake.py sheet --profile ainp --unit 5 --out module5/module-inputs.md [--root .] [--force]
+    python intake.py sheet --profile ainp_sample --unit 5 --out module5/module-inputs.md [--root .] [--force]
         Write module-inputs.md from the unit's row in the program's master sheet (profile `sheet`).
-    python intake.py check --profile ainp module5/module-inputs.md
+    python intake.py check --profile ainp_sample module5/module-inputs.md
         Check a module-inputs.md (written from the sheet or by hand) and print what planning reads, as JSON.
         Exit 1 when a required section is missing or empty.
 
