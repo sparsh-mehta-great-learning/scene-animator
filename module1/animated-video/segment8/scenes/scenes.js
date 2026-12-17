@@ -159,7 +159,7 @@
       s.steps = [400, 520, 640].map((x, i) => { const g = h.group(); h.circle(x, 625, 28, { fill: C.blue, parent: g }); h.label(String(i + 1), x, 627, { size: 28, weight: 700, color: C.white, parent: g }); return g; });
       s.okL = h.badge(850, 400, 'ok', 28);
       s.ko = h.group(); iconDoc(h, 400, 730, 1.3, s.ko); h.label('Known output', 600, 730, { size: 32, weight: 700, color: C.navy, parent: s.ko });
-      s.outline = h.card(520, 640, 700, 340, { fill: 'none', stroke: C.blue, sw: 5, shadow: false });
+      s.outline = h.card(520, 611, 640, 366, { fill: 'none', stroke: C.blue, sw: 5, shadow: false });
       s.r1 = h.label('Find out why operating costs', 1400, 480, { size: 32, weight: 600 });
       s.r2 = h.label('came in above plan,', 1400, 530, { size: 32, weight: 600 });
       s.r3 = h.label('using only the finance folder.', 1400, 580, { size: 32, weight: 600 });
@@ -472,13 +472,13 @@
       const s = {};
       const X = [300, 740, 1180, 1620], T = ['Edit the file', 'Record why', 'Rerun the cases', 'Review and release'];
       s.row = h.dotted('M140,480 L1620,480', { w: 7 });
-      s.rowP = h.el('path', { d: 'M140,480 L1620,480', fill: 'none', stroke: 'none' });
-      s.ret = h.dotted('M1620,540 C1620,780 300,780 300,540', { w: 7 });
-      s.retP = h.el('path', { d: 'M1620,540 C1620,780 300,780 300,540', fill: 'none', stroke: 'none' });
+      s.rowP = h.el('path', { d: 'M300,560 L1620,560', fill: 'none', stroke: 'none' });
+      s.ret = h.dotted('M1620,560 C1620,790 300,790 300,560', { w: 7 });
+      s.retP = h.el('path', { d: 'M1620,560 C1620,790 300,790 300,560', fill: 'none', stroke: 'none' });
       s.nodes = X.map((x, i) => pill(h, x, 480, 330, 90, T[i], { size: 28 }));
       s.glow3 = ring(h, 1180, 480, 350, 110, C.blue, 55);
       s.glow4 = ring(h, 1620, 480, 350, 110, C.blue, 55);
-      s.mark = iconDoc(h, 140, 480, 1.3);
+      s.mark = iconDoc(h, 300, 560, 1.3);
       s.quote = tile(h, 960, 880, 1500, 96, 'OpenAI’s guide says “Treat prompts as application code,” so each edit gets reviewed.', { size: 28, fill: C.tint1, weight: 600 });
       s.person = h.person(1620, 340, 0.8); s.lead = h.label('Lead decides', 1620, 255, { size: 28, weight: 700, color: C.navy });
       s.c1 = tile(h, 1180, 620, 300, 64, 'Pinned snapshot', { size: 26, fill: C.tint1, weight: 700, color: C.navy });
@@ -489,7 +489,7 @@
       s.hstop = h.badge(900, 625, 'stop', 26);
       s.harr = h.arrow(910, 660, 1130, 660, { w: 10, color: C.blue });
       s.repo = tile(h, 1380, 660, 420, 80, 'In your repository', { size: 30, weight: 700, color: C.navy });
-      s.mon = h.label('MONITOR: OpenAI hosted prompt objects shut down 30 November 2026.', 960, 995, { size: 22, weight: 600, color: C.grey });
+      s.mon = h.label('Note: OpenAI hosted prompt objects shut down 30 November 2026.', 960, 995, { size: 22, weight: 600, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {
@@ -502,8 +502,7 @@
       const q = 0.7 * h.seg(6, 0.2, 3.0, 'inOut') + 0.3 * h.seg(7, 0.3, 1.6, 'inOut');
       const r = h.seg(11, 0, 3.5, 'inOut');
       const pt = r > 0 ? h.along(s.retP, r) : h.along(s.rowP, q);
-      const base = r > 0 ? { x: 1620, y: 540 } : { x: 140, y: 480 };
-      h.set(s.mark, { x: pt.x - 140, y: pt.y - 480, o: h.seg(0, 0.3, 0.5, 'out') });
+            h.set(s.mark, { x: pt.x - 300, y: pt.y - 560, o: h.seg(0, 0.3, 0.5, 'out') });
       vis(h, s.person, 8, 0.3, { dy: 14 }); vis(h, s.lead, 9, 0.2);
       h.set(s.glow4, { o: h.seg(10, 0, 0.5) });
       h.set(s.glow3, { o: h.seg(15, 0.5, 0.5) * (1 - h.seg(16, 0, 0.5)) });
@@ -540,7 +539,7 @@
       s.warn = h.badge(1520, 930, 'warn', 24);
       s.tok2 = h.group(); h.card(1440, 650, 380, 84, { parent: s.tok2 }); h.label('One obvious route', 1440, 650, { size: 28, weight: 600, parent: s.tok2 });
       s.ask = h.label('Stop and hand-back?', 1000, 880, { size: 30, weight: 700, color: C.navy });
-      s.loop = h.el('ellipse', { cx: 1000, cy: 680, rx: 230, ry: 150, fill: 'none', stroke: C.tint3, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '1 14' });
+      s.loop = h.el('ellipse', { cx: 1000, cy: 690, rx: 230, ry: 105, fill: 'none', stroke: C.tint3, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '1 14' });
       s.nv = h.group(); h.doc(1500, 480, 170, 120, { parent: s.nv }); h.label('New version', 1500, 575, { size: 28, weight: 700, color: C.navy, parent: s.nv });
       return s;
     },

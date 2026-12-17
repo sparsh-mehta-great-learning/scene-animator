@@ -303,8 +303,8 @@
       s.rows = Y.map((y, i) => tile(h, 340, y, 460, 80, names[i], { size: 28, weight: 700, color: C.navy, fill: C.tint1 }));
       s.cells = Y.map((y, i) => tile(h, 1000, y, 520, 80, cells[i], { size: 26 }));
       s.rem = Y.map(y => tile(h, 1590, y, 300, 80, 'Nothing', { size: 28, color: C.grey }));
-      s.hl = outline(h, 960, 560, 1500, 104, { r: 26, sw: 4 });
-      s.hl1 = outline(h, 960, 430, 1500, 104, { r: 26, sw: 4 });
+      s.hl = outline(h, 925, 560, 1680, 104, { r: 26, sw: 4 });
+      s.hl1 = outline(h, 925, 430, 1680, 104, { r: 26, sw: 4 });
       s.chOut = [outline(h, 1000, 300, 560, 84, { r: 40, sw: 4 }), outline(h, 1590, 300, 340, 84, { r: 40, sw: 4 })];
       s.tile = tile(h, 960, 900, 1400, 84, 'A read-only tool can be wrong, and it cannot do damage.', { size: 30, weight: 700, color: C.navy, fill: C.tint1 });
       return s;
@@ -421,6 +421,7 @@
       s.ex = ['Order format', 'Rejected field', 'Absolute path'].map((t, k) => pill(h, 640 + 320 * k, 790, 280, 52, t, { size: 24, fill: C.blue }));
       s.tile = tile(h, 960, 905, 1560, 84, 'Anthropic says absolute file paths made its model use the tool “flawlessly”.', { size: 28, fill: C.tint1, weight: 700, color: C.navy });
       s.tOut = outline(h, 960, 905, 1580, 100, { r: 26, sw: 4 });
+      s.poka = pill(h, 1100, 530, 960, 54, 'Poka-yoke: a design that makes mistakes hard to make', { size: 26, fill: C.blue });
       return s;
     },
     update(h, s) {
@@ -438,6 +439,7 @@
       h.set(s.tOut, { o: h.seg(11, 0, 0.5) });
       s.ex.forEach((e, k) => ap(h, e, 17, 0.9 * k + 0.3, 0.5, { dy: 10 }));
       h.set(s.o2all, { o: h.seg(20, 0, 0.5) });
+      ap(h, s.poka, 13, 0.3, 0.6, { dy: 10 });
     }
   };
 

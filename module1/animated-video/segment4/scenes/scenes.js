@@ -1,4 +1,4 @@
-/* Segment 4, Answers as Data: scene animations. Every action is anchored to a subtitle line with h.seg(line, offset, duration). */
+﻿/* Segment 4, Answers as Data: scene animations. Every action is anchored to a subtitle line with h.seg(line, offset, duration). */
 (function () {
   const C = GL.C, clamp = GL.clamp;
 
@@ -19,7 +19,7 @@
     });
   }
   function T(h, s, x, y, o = {}) {
-    return h.label(s, x, y, { size: o.size || 26, weight: o.weight || 600, color: o.color || C.ink, anchor: o.anchor, parent: o.parent });
+    return h.label(s, x, y, { size: o.size || 26, weight: o.weight || 600, color: o.color || C.ink, italic: o.italic, anchor: o.anchor, parent: o.parent });
   }
   function box(h, x, y, w, hh, o = {}) {
     return h.el('rect', { x: x - w / 2, y: y - hh / 2, width: w, height: hh, rx: o.r === undefined ? 18 : o.r, fill: o.fill || 'none',
@@ -143,22 +143,22 @@
   SCENES.s02 = {
     build(h) {
       const s = {};
-      const ys = [290, 440, 570, 700, 830], hs = [160, 100, 100, 100, 100];
+      const ys = [285, 440, 570, 700, 830], hs = [170, 100, 100, 100, 100];
       const txt = ['Define structured output, schema, malformed output', 'Compare JSON in words with structured output', 'Read a schema the next step can check',
         'Handle refused, cut-off or invalid output', 'What a schema checks, what it cannot'];
-      s.spine = h.dotted('M190,290 L190,830', { w: 7, color: C.tint3 });
-      s.spineLit = h.line('M190,290 L190,830', { w: 7, color: C.blue });
+      s.spine = h.dotted('M190,285 L190,830', { w: 7, color: C.tint3 });
+      s.spineLit = h.line('M190,285 L190,830', { w: 7, color: C.blue });
       s.rows = ys.map((y, i) => {
         const g = h.group();
         h.card(960, y, 1640, hs[i], { parent: g });
         const lit = box(h, 960, y, 1640, hs[i], { stroke: C.blue, sw: 5, r: 24, parent: g });
-        h.circle(190, y - (i === 0 ? 40 : 0), 34, { fill: C.navy, parent: g });
-        T(h, String(i + 1), 190, y - (i === 0 ? 40 : 0), { size: 34, weight: 700, color: C.white, parent: g });
-        T(h, txt[i], 270, y - (i === 0 ? 40 : 0), { anchor: 'start', size: 36, parent: g });
+        h.circle(190, y, 34, { fill: C.navy, parent: g });
+        T(h, String(i + 1), 190, y, { size: 34, weight: 700, color: C.white, parent: g });
+        T(h, txt[i], 270, y - (i === 0 ? 38 : 0), { anchor: 'start', size: 36, parent: g });
         return { g, lit };
       });
       s.pills = ['Structured output', 'Schema', 'Malformed output'].map((t, k) =>
-        pill(h, [430, 740, 1010][k], 340, [290, 170, 290][k], 50, t, { fill: C.blue, size: 24 }));
+        pill(h, [415, 675, 935][k], 325, [290, 170, 290][k], 50, t, { fill: C.blue, size: 24 }));
       return s;
     },
     update(h, s) {
@@ -208,7 +208,7 @@
       s.B = fdoc(h, X[1], 470, [['category', 'text'], ['priority', 'number'], ['needs_human', 'yes/no']], { form: true });
       s.C = fdoc(h, X[2], 470, [['category', 'billing'], ['priority', 'urgent'], null], { bad: 1 });
       s.cBr = h.circle(1745, 590, 14, { fill: 'none', stroke: C.red, sw: 4 });
-      s.cRing = h.el('rect', { x: 1610, y: 482, width: 140, height: 44, rx: 22, fill: 'none', stroke: C.red, 'stroke-width': 5 });
+      s.cRing = h.el('rect', { x: 1603, y: 447, width: 154, height: 50, rx: 25, fill: 'none', stroke: C.red, 'stroke-width': 5 });
       s.cLine = h.dotted('M1390,470 L1230,470', { w: 5, color: C.blue });
       s.pills = ['Structured output', 'Schema', 'Malformed output'].map((t, k) => pill(h, X[k], 740, 400, 66, t, { size: 32 }));
       s.defs = ['Data in a known shape', 'Fields, types, required marks', 'Fails the expected shape'].map((t, k) => T(h, t, X[k], 820, { size: 26, color: C.navy }));
@@ -268,33 +268,33 @@
         if (k > 0) T(h, ['', 'A note', 'No field', 'Words'][k], x, 705, { size: 22, color: C.grey, parent: g });
         return g;
       });
-      s.warn = h.badge(780, 560, 'warn', 26);
-      s.imp = h.group(); iconServerSmall(h, 520, 810, 0.9, s.imp); T(h, 'Importer', 640, 810, { size: 26, parent: s.imp });
-      s.impStop = h.badge(590, 780, 'stop', 18);
+      s.warn = h.badge(827, 575, 'warn', 20);
+      s.imp = h.group(); iconServerSmall(h, 440, 810, 0.9, s.imp); T(h, 'Importer', 570, 810, { size: 26, parent: s.imp });
+      s.impStop = h.badge(474, 784, 'stop', 18);
       // right card
       s.form = h.group();
-      h.card(1400, 480, 460, 250, { fill: C.tint1, parent: s.form });
-      T(h, 'Vendor', 1215, 420, { anchor: 'start', size: 24, parent: s.form });
-      h.el('rect', { x: 1330, y: 400, width: 250, height: 40, rx: 10, fill: C.white, stroke: C.tint2, 'stroke-width': 2 }, s.form);
-      T(h, 'Total', 1215, 505, { anchor: 'start', size: 24, parent: s.form });
-      h.el('rect', { x: 1330, y: 484, width: 250, height: 44, rx: 10, fill: C.white, stroke: C.blue, 'stroke-width': 3 }, s.form);
-      s.formLab = T(h, 'Locked form', 1400, 580, { size: 26, weight: 700, color: C.navy });
-      s.word = T(h, 'twenty', 1455, 506, { size: 24, color: C.red });
-      s.wordStrike = crossOut(h, 1405, 506, 1505, 506);
-      s.num = T(h, 'number only', 1455, 506, { size: 22, color: C.grey });
-      s.stop = h.badge(1620, 500, 'stop', 22);
+      h.card(1400, 495, 460, 250, { fill: C.tint1, parent: s.form });
+      T(h, 'Vendor', 1215, 430, { anchor: 'start', size: 24, parent: s.form });
+      h.el('rect', { x: 1330, y: 408, width: 255, height: 44, rx: 10, fill: C.white, stroke: C.tint2, 'stroke-width': 2 }, s.form);
+      T(h, 'Total', 1215, 510, { anchor: 'start', size: 24, parent: s.form });
+      h.el('rect', { x: 1330, y: 488, width: 255, height: 44, rx: 10, fill: C.white, stroke: C.blue, 'stroke-width': 3 }, s.form);
+      s.formLab = T(h, 'Locked form', 1405, 585, { size: 26, weight: 700, color: C.navy });
+      s.word = T(h, 'twenty', 1457, 510, { size: 24, color: C.red });
+      s.wordStrike = crossOut(h, 1407, 510, 1507, 510);
+      s.num = T(h, 'number only', 1457, 510, { size: 22, color: C.grey });
+      s.stop = h.badge(1585, 510, 'stop', 22);
       s.lock = h.group();
-      h.el('rect', { x: 1610, y: 388, width: 44, height: 34, rx: 8, fill: C.navy }, s.lock);
-      h.el('path', { d: 'M1620,388 V376 A12,12 0 0 1 1644,376 V388', fill: 'none', stroke: C.navy, 'stroke-width': 6 }, s.lock);
-      s.chip = pill(h, 1250, 700, 200, 54, 'Schema', { fill: C.blue, size: 26 });
-      s.chipLine = h.dotted('M1330,700 L1400,610', { w: 5, color: C.blue });
-      s.bad = h.group(); h.doc(1600, 710, 130, 96, { parent: s.bad }); s.badX = crossOut(h, 1550, 665, 1650, 755, s.bad);
+      h.el('rect', { x: 1262, y: 575, width: 40, height: 32, rx: 8, fill: C.navy }, s.lock);
+      h.el('path', { d: 'M1271,575 V565 A11,11 0 0 1 1293,565 V575', fill: 'none', stroke: C.navy, 'stroke-width': 6 }, s.lock);
+      s.chip = pill(h, 1250, 715, 200, 54, 'Schema', { fill: C.blue, size: 26 });
+      s.chipLine = h.dotted('M1300,690 L1370,628', { w: 5, color: C.blue });
+      s.bad = h.group(); h.doc(1560, 715, 130, 96, { parent: s.bad }); s.badX = crossOut(h, 1510, 672, 1610, 758, s.bad);
       s.q = h.group(); h.circle(960, 560, 38, { fill: C.navy, parent: s.q }); T(h, '?', 960, 562, { size: 48, weight: 700, color: C.white, parent: s.q });
       s.join = h.line('M910,560 L1010,560', { w: 6 });
-      s.tJ = pill(h, 1190, 860, 230, 56, 'JSON mode', { fill: C.tint2, color: C.ink, stroke: C.tint3, size: 26 });
-      s.tJw = h.badge(1320, 840, 'warn', 20);
-      s.tS = pill(h, 1560, 860, 330, 56, 'Structured Outputs', { size: 26 });
-      s.tSok = h.badge(1730, 840, 'ok', 20);
+      s.tJ = pill(h, 1180, 835, 230, 56, 'JSON mode', { fill: C.tint2, color: C.ink, stroke: C.tint3, size: 26 });
+      s.tJw = h.badge(1285, 812, 'warn', 20);
+      s.tS = pill(h, 1560, 835, 330, 56, 'Structured Outputs', { size: 26 });
+      s.tSok = h.badge(1715, 812, 'ok', 20);
       return s;
     },
     update(h, s) {
@@ -352,13 +352,11 @@
       s.chip = pill(h, 1000, 300, 190, 46, 'Schema', { fill: C.blue, size: 24 });
       s.q = h.badge(1085, 600, 'warn', 26);
       s.lim = T(h, '1 to 4', 760, Y0 + LH * 2, { anchor: 'start', size: 24, color: C.grey });
-      s.limX = crossOut(h, 755, Y0 + LH * 2, 850, Y0 + LH * 2);
+      s.limX = h.badge(880, Y0 + LH * 2, 'stop', 18);
       s.tags = ['Refusal', 'Cut off', 'Bad value'].map((t, k) => pill(h, 1010 + 0 * k, 0, 190, 38, t, { fill: C.tint3, color: C.ink, size: 22 }));
       s.tick = h.badge(1085, Y0 + LH * 11, 'ok', 22);
-      s.ring = h.circle(1240, 930, 30, { fill: 'none', stroke: C.blue, sw: 5 });
-      s.dot = h.circle(1240, 900, 9, { fill: C.navy });
-      s.person = h.person(1250, 905, 0.5);
-      s.mon = T(h, 'MONITOR: Model IDs change; this one comes from a single source.', 960, 992, { size: 22, weight: 500, color: C.grey });
+      s.person = h.person(1500, 952, 0.5);
+      s.mon = T(h, 'Note: Model IDs change; this one comes from a single source.', 960, 992, { size: 22, weight: 500, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {
@@ -379,7 +377,7 @@
       const co = [[1, 6], [6, 9], [9, 14], [14, 18]];
       s.co.forEach((c, k) => {
         const inP = h.seg(co[k][0], 0.2, 0.5), out = co[k][1] < 18 ? h.seg(co[k][1], 0, 0.5) : 0;
-        h.set(c, { o: inP * (1 - 0.6 * out), s: 0.92 + 0.08 * inP, x: 30 * (1 - inP) });
+        h.set(c, { o: inP * (1 - 0.6 * out), s: (0.92 + 0.08 * inP) * (k === 3 ? pulse(h, 15, 0.3) : 1), x: 30 * (1 - inP) });
       });
       ap(h, s.pyd, 4, 0.6, 0.4);
       h.set(s.pyd, { o: h.seg(4, 0.6, 0.4) * (1 - h.seg(6, 0, 0.4)) });
@@ -392,9 +390,6 @@
         const p = h.seg(13, 0.2 + 0.6 * k, 0.5);
         h.set(t, { o: p * (1 - h.seg(14, 0.5, 0.4)), y: Y0 + LH * (9 + 1.5 * k), x: 0 });
       });
-      const ang = 2 * Math.PI * h.seg(15, 0.2, 1.4, 'inOut');
-      h.set(s.ring, { o: h.seg(15, 0, 0.4) });
-      h.set(s.dot, { o: h.seg(15, 0, 0.4), x: 30 * Math.sin(ang), y: 30 - 30 * Math.cos(ang) });
       ap(h, s.person, 16, 0.2, 0.5);
     }
   };
@@ -415,7 +410,7 @@
       s.min = tile(h, 1400, 440, 560, 76, 'Minimum value', { size: 30, fill: C.tint1, shadow: false });
       s.chip = pill(h, 1210, 580, 190, 54, 'Schema', { fill: C.blue, size: 26 });
       s.tag = pill(h, 1210, 525, 150, 36, 'minimum', { fill: C.navy, size: 22 });
-      s.arrow = h.arrow(1320, 580, 1560, 580, { w: 8 });
+      s.arrow = h.arrow(1500, 580, 1595, 580, { w: 8 });
       s.bot = h.bot(1660, 585, 0.6);
       s.note = tile(h, 1290, 710, 440, 66, 'Note in description', { size: 26, fill: C.white });
       s.orig = tile(h, 1650, 710, 260, 66, 'Original schema', { size: 24, fill: C.white });
@@ -456,7 +451,7 @@
       h.set(s.chip, { o: h.seg(7, 0.2, 0.5) * ph1 * (1 - h.seg(9, 0.8, 0.4) * 0.0) });
       h.set(s.tag, { o: h.seg(7, 0.6, 0.4) * (1 - h.seg(8, 0.4, 0.5)) * ph1, y: -40 * h.seg(8, 0.4, 0.5) });
       h.set(s.arrow, { o: h.seg(7, 0.6, 0.4) * ph1 }); h.set(s.bot, { o: h.seg(7, 0.8, 0.4) * ph1 });
-      h.set(s.chip, { o: h.seg(7, 0.2, 0.5) * ph1, x: 120 * h.seg(8, 0.2, 0.8) });
+      h.set(s.chip, { o: h.seg(7, 0.2, 0.5) * ph1, x: 170 * h.seg(8, 0.2, 0.8) });
       h.set(s.note, { o: h.seg(9, 0.6, 0.5) * ph1 }); h.set(s.orig, { o: h.seg(10, 0.2, 0.5) * ph1 });
       h.set(s.origTick, { o: h.seg(10, 0.8, 0.4) * ph1 });
       h.set(s.qm, { o: h.seg(11, 0.2, 0.4) * (1 - h.seg(12, 0.6, 0.4)) * ph1 });
@@ -524,7 +519,7 @@
     },
     update(h, s) {
       ap(h, s.router, 0, 0.2, 0.6); ap(h, s.routerLab, 0, 0.5, 0.4);
-      h.set(s.path, { o: h.seg(1, 0, 0.5) * (1 - 0.0) });
+      h.set(s.path, { o: h.seg(1, 0, 0.5) * (1 - h.seg(16, 0, 0.4)) });
       h.set(s.ourCode, { o: h.seg(3, 0, 0.5) }); h.set(s.ourLab, { o: h.seg(3, 0.2, 0.5) });
       // three documents in turn
       const win0 = [4, 9, 12], end = [9, 12, 16];
@@ -565,7 +560,7 @@
       s.logs = h.group(); [0, 1, 2].forEach(k => tile(h, 230, 440 + 56 * k, 190, 44, 'log line', { size: 22, shadow: false, fill: C.tint1, parent: s.logs }));
       s.logLab = T(h, 'Log lines', 230, 620, { size: 30, weight: 700, color: C.navy });
       s.bot = h.bot(560, 510, 0.8); s.botLab = T(h, 'Model', 560, 610, { size: 28, color: C.navy, weight: 700 });
-      s.path = h.dotted('M330,520 L1230,520', { w: 6, color: C.tint3 });
+      s.path = h.dotted('M330,520 L512,520 M608,520 L732,520 M1128,520 L1280,520', { w: 6, color: C.tint3 });
       s.rows = h.group();
       ['supplier', 'date', 'total'].forEach((t, k) => tile(h, 800 + 130 * k, 430, 124, 46, t, { size: 22, weight: 700, fill: C.tint2, shadow: false, parent: s.rows }));
       [0, 1, 2].forEach(r => [0, 1, 2].forEach(k => h.el('rect', { x: 800 + 130 * k - 62, y: 470 + 50 * r, width: 124, height: 40, rx: 10, fill: C.tint1 }, s.rows)));
@@ -580,7 +575,7 @@
       s.queue = h.group(); [0, 1].forEach(k => h.doc(1660 + 14 * k, 640 + 14 * k, 110, 80, { parent: s.queue }));
       s.queueLab = T(h, 'Review queue', 1680, 745, { size: 28, weight: 700, color: C.navy });
       s.person = h.person(1790, 650, 0.45);
-      s.schemaX = h.group(); pill(h, 1100, 330, 230, 44, 'Schema limit', { fill: C.tint3, color: C.ink, size: 24, parent: s.schemaX }); s.sx = crossOut(h, 995, 330, 1205, 330, s.schemaX);
+      s.schemaX = h.group(); pill(h, 1100, 330, 230, 44, 'Schema limit', { fill: C.tint3, color: C.ink, size: 24, parent: s.schemaX }); s.sx = h.badge(1235, 330, 'stop', 20); s.schemaX.appendChild(s.sx);
       s.chips = ['Native structured output', 'Tool call', 'Prompt-only JSON'].map((t, k) => pill(h, [380, 900, 1380][k], 910, [480, 300, 380][k], 60, t, { fill: C.blue, size: 26 }));
       s.cl = [380, 900, 1380].map(x => h.dotted(`M${x},880 L${1370 + (x - 900) / 20},720`, { w: 4, color: C.tint3 }));
       return s;
@@ -672,7 +667,7 @@
   SCENES.s10 = {
     build(h) {
       const s = {};
-      s.box = tile(h, 600, 480, 520, 190, 'Reason and format', { size: 36, fill: C.tint1 });
+      s.box = tile(h, 600, 480, 520, 190, 'Reason and format', { size: 36, fill: C.tint1, dy: -45 });
       s.clauses = [0, 1, 2].map(k => { const g = h.group(); h.doc(200, 400 + 70 * k, 110, 52, { parent: g }); return g; });
       s.clauseLab = T(h, 'Clauses', 200, 580, { size: 24, color: C.grey });
       s.fr1 = box(h, 600, 480, 600, 250, { stroke: C.navy, sw: 6, r: 30 });
@@ -694,13 +689,14 @@
       return s;
     },
     update(h, s) {
+      const clauseTo = k => [470 + 130 * k - 200, 530 - (400 + 70 * k)];
       const P1 = 1 - h.seg(10, 0, 0.5);
       ap(h, s.box, 0, 0.3, 0.5); h.set(s.box, { o: h.seg(0, 0.3, 0.5) * P1 });
       h.set(s.track, { o: h.seg(1, 0.2, 0.5) * P1 }); h.set(s.barLab, { o: h.seg(1, 0.4, 0.5) * P1 });
       const bw = 480 * (1 - 0.3 * h.seg(5, 0, 0.8) - 0.5 * h.seg(6, 0.2, 1) - 0.12 * h.seg(7, 0.2, 0.8));
       s.fill.setAttribute('width', Math.max(30, bw)); h.set(s.fill, { o: h.seg(1, 0.2, 0.5) * P1 });
-      s.clauses.forEach((c, k) => h.set(c, { o: h.seg(3, 0.2 + 0.3 * k, 0.4) * P1, x: 300 * h.seg(3, 0.2 + 0.3 * k, 0.8) }));
-      h.set(s.clauseLab, { o: h.seg(3, 0.2, 0.4) * (1 - h.seg(4, 0, 0.4)) });
+      s.clauses.forEach((c, k) => h.set(c, { o: h.seg(3, 0.2 + 0.3 * k, 0.4) * P1, x: clauseTo(k)[0] * h.seg(3, 0.2 + 0.3 * k, 0.8), y: clauseTo(k)[1] * h.seg(3, 0.2 + 0.3 * k, 0.8) }));
+      h.set(s.clauseLab, { o: h.seg(3, 0.2, 0.4) * (1 - h.seg(3, 0.9, 0.4)) });
       h.set(s.fr1, { o: h.seg(4, 0.2, 0.5) * P1, s: 1.06 - 0.06 * h.seg(4, 0.2, 0.8) });
       h.set(s.fr2, { o: h.seg(8, 0.2, 0.5) * P1, s: 1.04 - 0.1 * h.seg(8, 0.2, 0.8) });
       ap(h, s.tag, 6, 0.8, 0.5); ap(h, s.tagSub, 6, 1.0, 0.4);

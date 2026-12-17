@@ -117,8 +117,8 @@
       const Y = [320, 470, 620, 770, 920];
       const T = ['Define done, give up and hand back', 'Show what signals each exit', 'Decide where the hand-back line sits',
         'Balance too many approvals against too few', 'Check a done against what happened'];
+      s.spine = h.dotted(Y.slice(0, -1).map((y, i) => `M140,${y + 42} L140,${Y[i + 1] - 42}`).join(' '), { w: 6 });   // only between the circles, never across a number
       s.nums = Y.map((y, i) => numCircle(h, i + 1, 140, y));
-      s.spine = h.dotted('M140,350 L140,890', { w: 6 });
       s.rows = Y.map((y, i) => {
         const g = h.group();
         h.card(690, y, 1000, 100, { parent: g });
@@ -224,15 +224,15 @@
       s.path = h.dotted('M200,560 L1700,560', { w: 7 });
       s.run = h.group(); h.circle(200, 560, 26, { fill: C.navy, parent: s.run, shadow: true });
       s.runL = h.label('Run', 200, 625, { size: 30, weight: 700, color: C.navy });
-      s.order = tile(h, 440, 380, 560, 90, 'Process 500 shipments', { size: 32, fill: C.tint1, color: C.navy, weight: 700 });
-      s.orderStop = h.badge(740, 340, 'stop', 24);
+      s.order = tile(h, 440, 350, 560, 90, 'Process 500 shipments', { size: 32, fill: C.tint1, color: C.navy, weight: 700 });
+      s.orderStop = h.badge(740, 310, 'stop', 24);
       s.gates = GX.map((x, i) => {
         const g = h.group();
         h.el('rect', { x: x - 9, y: 480, width: 18, height: 160, rx: 9, fill: C.red }, g);
         h.label(GLB[i], x, 680, { size: 28, weight: 700, color: C.navy, parent: g });
         return g;
       });
-      s.limitTag = pill(h, 600, 430, 190, 56, 'Limit hit', { fill: C.red, size: 26 });
+      s.limitTag = pill(h, 600, 450, 190, 56, 'Limit hit', { fill: C.red, size: 26 });
       s.stopB = h.badge(600, 560, 'stop', 34);
       s.noteG = h.group();
       h.card(900, 870, 920, 190, { parent: s.noteG });
@@ -248,7 +248,7 @@
     update(h, s) {
       const mv = h.seg(14, 0, 1.2, 'inOut');
       h.set(s.run, { x: 400 * mv, o: h.seg(0, 0, 0.6), s: 0.6 + 0.4 * h.seg(0, 0, 0.6, 'out') });
-      h.set(s.runL, { x: 400 * mv, o: h.seg(0, 0.4, 0.5) });
+      h.set(s.runL, { x: 400 * mv, o: h.seg(0, 0.4, 0.5) * (1 - h.seg(14, 0, 0.3)) });   // fades before it reaches the red gate
       ap(h, s.path, 1, 0.2, 0.6, { from: 1 });
       ap(h, s.order, 3, 0, 0.6, { dy: -20 });
       ap(h, s.orderStop, 5, 0.1, 0.4, { from: 0.4 });
@@ -408,7 +408,7 @@
       s.silent = h.label('Silent retries', X[2], PY + 120, { size: 28, weight: 600, color: C.grey });
       s.conf = tile(h, X[1], 330, 420, 70, 'Model’s confidence', { size: 28, fill: C.tint1, color: C.navy, weight: 700 });
       s.confNo = h.badge(X[1] + 240, 330, 'stop', 24);
-      s.mid = outline(h, X[1], 490, 360, 280, C.blue, 30);
+      s.mid = outline(h, X[1], 575, 420, 350, C.blue, 30);   // wraps person, badge, dial and label, centred on them
       return s;
     },
     update(h, s) {
@@ -485,8 +485,7 @@
       s.dots = [-90, 0, 90].map(dy => h.circle(520, 560 + dy, 14, { fill: C.blue }));
       s.rows = Y.map((y, i) => tile(h, 1160, y, 1200, 100, T[i], { size: 32, weight: 700, color: C.navy }));
       s.hi = Y.map(y => outline(h, 1160, y, 1210, 108, C.blue, 24));
-      s.ring = outline(h, 270, 560, 330, 330, C.blue, 165);
-      return s;
+            return s;
     },
     update(h, s) {
       ap(h, s.bot, 0, 0, 0.6, { from: 0.7 }); ap(h, s.botL, 0, 0.4, 0.5);
@@ -496,7 +495,6 @@
       s.rows.forEach((r, i) => ap(h, r, at[i], 0.1, 0.6, { dx: 30 }));
       const lit = h.seg(11, 0, 0.6);
       s.hi.forEach((e, i) => h.set(e, { o: lit * (0.7 + 0.3 * bump(h, 12 + (i % 3), 0)) }));
-      h.set(s.ring, { o: h.seg(13, 0, 0.5) * (0.7 + 0.3 * bump(h, 15)) });
     }
   };
 })();

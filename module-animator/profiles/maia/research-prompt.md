@@ -22,14 +22,11 @@ Produce a research brief that gives a curriculum team the evidence to teach the 
 CONTEXT
 
 Week under research (the only block that changes per run):
-- Week: {{WEEK NUMBER AND NAME}}
-- Level: {{LEVEL, e.g. Level 1: Single Agent in a Harness}}
-- Learning outcomes: {{PASTE FROM module-inputs.md}}
-- Conceptual topics: {{PASTE FROM module-inputs.md}}
-- Tools used this week: {{TOOLS, or "none named: stay vendor-neutral"}}
-- Seed material: {{ATTACHED FILE NAMES, or "none"}}
-- Today: {{YYYY-MM-DD}}
-- Product window: {{6 months by default}}
+- Learning outcomes: Create professional spreadsheets using formatting, sorting, and filtering Write essential formulas to perform calculations and data analysis Visualize data trends using basic charts and conditional formatting Automate repetitive data entry tasks to increase personal productivity
+- Conceptual topics: Introduction, Cell referencing, Tables & Borders, Basic functions in Excel, sorting , Filtering, Variables & data types, if else loops
+- Tools used this week: MS Excel
+- Today: 2026-12-16
+- Product window: 6 Months
 
 Audience: a curriculum team and the automated build step that follows this brief. They turn it into animated videos and teaching notes for the week, and they need material they can lift directly, with a source beside every claim.
 

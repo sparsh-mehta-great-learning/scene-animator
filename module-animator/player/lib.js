@@ -85,7 +85,7 @@
         const t = h.el('text', {
           x: cx, y: cy, 'text-anchor': o.anchor || 'middle', 'dominant-baseline': 'central',
           'font-family': 'Montserrat, Arial, sans-serif', 'font-size': o.size || 30,
-          'font-weight': o.weight || 600, fill: o.color || C.ink
+          'font-weight': o.weight || 600, 'font-style': o.italic ? 'italic' : null, fill: o.color || C.ink
         }, o.parent || g);
         t.textContent = text;
         return t;
