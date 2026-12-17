@@ -298,7 +298,7 @@
       h.card(520, 640, 780, 300, { parent: s.left });
       pill(h, 520, 520, 200, 56, 'Weak', { size: 26, fill: C.grey, parent: s.left });
       s.weak = h.label('Do not use markdown.', 520, 640, { size: 40, weight: 700, color: C.ink });
-      s.under = h.el('rect', { x: 635, y: 668, width: 205, height: 6, rx: 3, fill: C.red });
+      s.under = h.el('rect', { x: 520, y: 668, width: 238, height: 6, rx: 3, fill: C.red });
       s.redRing = ring(h, 520, 640, 800, 320, { color: C.red, r: 28 });
       s.right = h.group();
       h.card(1400, 640, 780, 300, { parent: s.right });
@@ -351,7 +351,7 @@
       const side = (cx, head, req, resLab, resKind) => {
         const o = {};
         o.g = h.group();
-        h.card(cx, 650, 780, 420, { parent: o.g });
+        h.card(cx, 660, 780, 440, { parent: o.g });
         pill(h, cx, 470, 220, 54, head, { size: 26, parent: o.g });
         o.req = tile(h, cx, 550, 600, 66, req, { size: 30, fill: C.tint1, shadow: false });
         o.doc = h.doc(cx - 260, 740, 130, 100);
@@ -369,13 +369,13 @@
       s.rOk = h.badge(1720, 700, 'ok', 22);
       s.q = qmark(h, 850, 480, 30);
       s.ringReq = ring(h, 520, 550, 620, 84, { r: 24, sw: 4 });
-      s.ringL = ring(h, 520, 650, 800, 440, { r: 30 });
-      s.ringR = ring(h, 1400, 650, 800, 440, { r: 30 });
-      s.ul1 = h.el('rect', { x: 448, y: 568, width: 128, height: 5, rx: 2.5, fill: C.navy });
-      s.ul2 = h.el('rect', { x: 1211, y: 568, width: 108, height: 5, rx: 2.5, fill: C.navy });
+      s.ringL = ring(h, 520, 660, 800, 460, { r: 30 });
+      s.ringR = ring(h, 1400, 660, 800, 460, { r: 30 });
+      s.ul1 = h.el('rect', { x: 446, y: 568, width: 124, height: 5, rx: 2.5, fill: C.navy });
+      s.ul2 = h.el('rect', { x: 1234, y: 568, width: 120, height: 5, rx: 2.5, fill: C.navy });
       s.botRing = [520, 1400].map(x => ring(h, x, 735, 150, 170, { r: 30, sw: 4 }));
-      s.person = h.person(930, 640, 0.5);
-      s.perLab = h.label('Reviewer', 930, 720, { size: 22, weight: 700, color: C.navy });
+      s.person = h.person(960, 925, 0.55);
+      s.perLab = h.label('Reviewer', 960, 995, { size: 22, weight: 700, color: C.navy });
       return s;
     },
     update(h, s) {
@@ -424,7 +424,7 @@
       s.q = qmark(h, 520, 230, 28);
       s.ring3 = ring(h, 330, 680, 330, 150, { r: 22, sw: 4 });
       s.ok3 = h.badge(450, 640, 'ok', 20);
-      s.paths = Y.map(y => h.dotted(`M470,${y} C700,${y} 760,500 890,505`, { w: 5 }));
+      s.paths = Y.map(y => h.dotted(`M${y === 680 ? 795 : 755},${y} C860,${y} 840,500 885,507`, { w: 5 }));
       s.stale = Y.map(y => h.badge(450, y - 44, 'warn', 20));
       s.yellow = Y.map(y => h.card(330, y, 270, 120, { fill: C.yellow, stroke: C.yellow, shadow: false, r: 14 }));
       s.stack = h.group();
@@ -440,7 +440,7 @@
       s.arrM = h.arrow(1590, 680, 1590, 735, { w: 8 });
       s.merge = pill(h, 1590, 780, 240, 64, 'Merge', { size: 30 });
       s.mergeOk = h.badge(1730, 780, 'ok', 24);
-      s.ret = h.dotted('M900,590 C760,720 600,780 470,700', { w: 6, color: C.blue });
+      s.ret = h.dotted('M845,652 C820,745 650,775 490,748', { w: 6, color: C.blue });
       return s;
     },
     update(h, s) {
@@ -560,16 +560,16 @@
   SCENES.s09 = {
     build(h) {
       const s = {};
-      s.copies = [0, 1].map(k => h.card(420 + 10 * (k + 1), 720 + 10 * (k + 1), 460, 84, { fill: C.tint1, stroke: C.tint2, shadow: false }));
+      s.copies = [0, 1].map(k => h.card(420 + 10 * (k + 1), 740 + 10 * (k + 1), 460, 84, { fill: C.tint1, stroke: C.tint2, shadow: false }));
       s.sp = tile(h, 420, 400, 460, 84, 'System prompt', { size: 30, fill: C.blue, stroke: C.blue, color: C.white, weight: 700 });
       s.tools = tile(h, 420, 500, 460, 84, 'Tools', { size: 30, fill: C.blue, stroke: C.blue, color: C.white, weight: 700 });
       s.ex = tile(h, 420, 600, 460, 84, 'Examples', { size: 30, fill: C.blue, stroke: C.blue, color: C.white, weight: 700 });
-      s.msg = tile(h, 420, 720, 460, 84, 'Customer message', { size: 30, fill: C.tint2, stroke: C.tint3, weight: 700, color: C.navy });
-      s.newT = tile(h, 420, 305, 460, 70, 'New tool', { size: 28, fill: C.tint2, stroke: C.yellow, sw: 4, weight: 700, color: C.navy });
-      s.newW = h.badge(655, 290, 'warn', 22);
+      s.msg = tile(h, 420, 740, 460, 84, 'Customer message', { size: 30, fill: C.tint2, stroke: C.tint3, weight: 700, color: C.navy });
+      s.newT = tile(h, 420, 262, 460, 70, 'New tool', { size: 28, fill: C.tint2, stroke: C.yellow, sw: 4, weight: 700, color: C.navy });
+      s.newW = h.badge(655, 247, 'warn', 22);
       s.spW = h.badge(655, 385, 'warn', 22);
       s.front = h.group();
-      dashed(h, 420, 500, 520, 330, C.blue, s.front);
+      dashed(h, 420, 500, 508, 332, C.blue, s.front);
       s.lock = h.badge(690, 360, 'ok', 22);
       s.fLab = h.label('Fresh input', 900, 385, { anchor: 'start', size: 26, weight: 700, color: C.navy });
       s.fBar = h.el('rect', { x: 900, y: 420, width: 0, height: 60, rx: 14, fill: C.blue });
@@ -578,7 +578,7 @@
       s.cache = pill(h, 1300, 300, 320, 50, 'Prompt caching', { size: 26, fill: C.blue });
       s.fig = h.label('90%', 1300, 800, { size: 170, weight: 700, color: C.navy });
       s.barsRing = ring(h, 1280, 520, 820, 250, { r: 28, sw: 4 });
-      s.mon = h.label('MONITOR: cached input pricing, a tenth of fresh input.', 960, 995, { size: 22, weight: 600, color: C.grey });
+      s.mon = h.label('Note: cached input pricing, a tenth of fresh input.', 960, 995, { size: 22, weight: 600, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {

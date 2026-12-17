@@ -129,6 +129,7 @@
     build(h) {
       const s = {};
       const Y = [280, 440, 600, 760, 920];
+      s.line = h.line('M170,314 L170,886', { w: 5, color: C.tint3 });
       const T = ['Define chat, fixed workflow, agent, memory', 'Why fluent answers fail, and when agents pay', 'Tool call, tool result, messages list', 'Follow one run from reason to stop', 'Read the loop in code, see failures'];
       s.rows = Y.map((y, i) => {
         const hasPills = i === 0 || i === 2;
@@ -141,7 +142,6 @@
       s.p1 = [['Chat', 300, 110], ['Fixed workflow', 520, 230], ['Agent', 720, 110]].map(p => pill(h, p[1], Y[0] + 34, p[2], 42, p[0], { size: 22, fill: C.blue }));
       s.mem = pill(h, 905, Y[0] + 34, 140, 42, 'Memory', { size: 22, fill: C.blue });
       s.p3 = [['Tool call', 335, 170], ['Tool result', 545, 200], ['Messages list', 790, 250]].map(p => pill(h, p[1], Y[2] + 34, p[2], 42, p[0], { size: 22, fill: C.blue }));
-      s.line = h.line('M170,314 L170,886', { w: 5, color: C.tint3 });
       return s;
     },
     update(h, s) {
@@ -433,6 +433,7 @@
       const LP = 'M800,405 A330,215 0 0 1 1130,620 A330,215 0 0 1 800,835 A330,215 0 0 1 470,620 A330,215 0 0 1 800,405';
       s.loop = h.dotted(LP, { w: 6 });
       s.loopEl = h.el('path', { d: LP, fill: 'none', stroke: 'none' });
+      s.mk = h.circle(800, 405, 14, { fill: C.navy });
       const st = [['Reason', 800, 405, 220], ['Call a tool', 1130, 620, 250], ['Read the result', 800, 835, 300], ['Decide', 470, 620, 200]];
       s.stops = st.map(p => tile(h, p[1], p[2], p[3], 64, p[0], { r: 32, size: 28, weight: 700, color: C.navy, fill: C.white, stroke: C.blue, sw: 4 }));
       s.glow = st.map(p => ring(h, p[1], p[2], p[3] + 14, 78, { sw: 6, r: 39 }));
@@ -440,7 +441,6 @@
       s.stopG = pill(h, 190, 620, 150, 64, 'Stop', { size: 28, fill: C.green });
       s.stopA = h.arrow(365, 620, 270, 620, { w: 8, color: C.tint3 });
       s.order = tile(h, 800, 620, 260, 90, 'Order 8812', { size: 30, weight: 700, color: C.navy, fill: C.tint1 });
-      s.mk = h.circle(800, 405, 16, { fill: C.navy });
       s.turn = [1, 2, 3].map(n => h.label('Turn ' + n, 1590, 300, { size: 36, weight: 700, color: C.navy }));
       s.t1 = [tile(h, 1590, 410, 440, 60, 'get_order(8812)', { size: 24 }), tile(h, 1590, 480, 440, 60, 'SKU-42 backordered', { size: 24, fill: C.tint1 })];
       s.t2 = [tile(h, 1590, 590, 440, 60, 'get_supplier_eta(SKU-42)', { size: 24 }), tile(h, 1590, 660, 440, 60, '48-hour customs delay', { size: 24, fill: C.tint1 })];
@@ -526,7 +526,7 @@
       s.start = pill(h, 480, 950, 180, 40, 'Start here', { size: 22, fill: C.green });
       s.tl = pill(h, 1060, 950, 170, 40, 'Turn limits', { size: 22, fill: C.blue });
       s.tr = pill(h, 1235, 950, 140, 40, 'Tracing', { size: 22, fill: C.blue });
-      s.mon = h.label('MONITOR: model ID claude-sonnet-5-5 in the code changes with releases; confirm it is current before publishing.', 960, 1003, { size: 22, weight: 500, color: C.grey });
+      s.mon = h.label('Note: model ID claude-sonnet-5-5 in the code changes with releases; confirm it is current before publishing.', 960, 1003, { size: 22, weight: 500, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {

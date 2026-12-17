@@ -49,7 +49,7 @@
     h.set(el, { o: p * (1 - q) * (o.max === undefined ? 1 : o.max) * dim, s: (f + (1 - f) * p) * m, x: (o.dx || 0) * (1 - p), y: (o.dy || 0) * (1 - p) });
     return p * (1 - q);
   }
-  function mon(h, text) { return h.label(text, 960, 1000, { size: 22, weight: 600, color: C.grey }); }
+  function mon(h, text) { return h.label(text, 960, 1000, { size: 22, weight: 600, color: C.blue, italic: true }); }
   function ghost(h, path, parent) { return h.el('path', { d: path, fill: 'none', stroke: 'none' }, parent); }
   function fly(h, el, path, sx, sy, line, off, dur) {
     const p = h.seg(line, off, dur, 'inOut'), pt = h.along(path, p);
@@ -248,7 +248,7 @@
       s.arrLab = h.label('Cheaper, faster', 1690, 880, { size: 26, weight: 700, color: C.navy });
       s.warnT = tile(h, 640, 550, 300, 70, 'Names change', { size: 28, fill: C.tint1 });
       s.warn = h.badge(480, 550, 'warn', 26);
-      s.mon = mon(h, 'MONITOR: model names and prices change; check each vendor’s pricing page.');
+      s.mon = mon(h, 'Note: model names and prices change; check each vendor’s pricing page.');
       return s;
     },
     update(h, s) {
@@ -283,7 +283,7 @@
       s.outB = h.el('rect', { x: 760, y: 595, width: 0, height: 50, rx: 12, fill: C.navy }, P1);
       s.glowOut = h.el('rect', { x: 408, y: 575, width: 1000, height: 90, rx: 18, fill: 'none', stroke: C.blue, 'stroke-width': 5 }, P1);
       s.five = pill(h, 1180, 520, 200, 52, '5 times', { fill: C.blue, size: 26, parent: P1 });
-      s.think = pill(h, 1450, 620, 250, 52, 'Hidden thinking', { fill: C.tint3, color: C.ink, size: 24, parent: P1 });
+      s.think = pill(h, 1060, 696, 250, 52, 'Hidden thinking', { fill: C.tint3, color: C.ink, size: 24, parent: P1 });
       const P2 = s.P2 = h.group();
       s.fig = h.label('0 times', 960, 330, { size: 170, weight: 800, color: C.navy, parent: P2 });
       const mk = (y, lab, w, val, par) => ({
@@ -296,14 +296,14 @@
       s.i1 = mk(640, 'Frontier input', 200, '$8', s.inG); s.i2 = mk(760, 'Small input', 2.5, '$0.10', s.inG);
       s.v = [pill(h, 740, 470, 220, 52, 'Anthropic', { fill: C.blue, size: 26, parent: P2 }), pill(h, 1000, 470, 220, 52, 'OpenAI', { fill: C.blue, size: 26, parent: P2 })];
       s.tile = tile(h, 960, 905, 1300, 86, 'The frontier tier costs eighty times the small tier per token.', { size: 32, fill: C.tint1 });
-      s.mon = mon(h, 'MONITOR: model prices change; check each vendor’s pricing page.');
+      s.mon = mon(h, 'Note: model prices change; check each vendor’s pricing page.');
       return s;
     },
     update(h, s) {
       h.set(s.P1, { o: h.seg(0, 0, 0.5) * (1 - h.seg(8, 0, 0.45)) });
       h.set(s.glowOut, { o: Math.max(h.seg(1, 0, 0.4) * (1 - h.seg(2, 0, 0.4)), h.seg(7, 0, 0.4)) });
       s.inB.setAttribute('width', 120 * h.seg(2, 0, 0.8, 'out')); s.outB.setAttribute('width', 600 * h.seg(3, 0, 1.0, 'out'));
-      vis(h, s.five, 4, 0.3); vis(h, s.think, 5, 0.2, { dx: 40 });
+      vis(h, s.five, 4, 0.3); vis(h, s.think, 5, 0.2, { dy: 20 });
       h.set(s.P2, { o: h.seg(8, 0.5, 0.5) });
       const f = h.seg(10, 0.1, 1.2, 'out');
       s.fig.textContent = Math.round(80 * f) + ' times';
@@ -346,7 +346,7 @@
       s.marker = h.circle(375, 540, 16, { fill: C.navy });
       s.tile = tile(h, 960, 905, 1400, 80, 'The same month of work costs eighty times more on the frontier tier.', { size: 30, fill: C.tint1 });
       s.warn = h.badge(1775, 785, 'warn', 26);
-      s.mon = mon(h, 'MONITOR: model prices change; check each vendor’s pricing page.');
+      s.mon = mon(h, 'Note: model prices change; check each vendor’s pricing page.');
       return s;
     },
     update(h, s) {
@@ -385,16 +385,15 @@
       s.fix = tile(h, 520, 467, 360, 104, 'Human fix', { size: 30, fill: C.tint3, stroke: C.blue });
       s.warn1 = h.badge(720, 700, 'warn', 22);
       s.runsLab = h.label('Three runs', 800, 636, { size: 26, weight: 700, color: C.navy });
-      s.one = tile(h, 1400, 645, 360, 200, 'One run', { size: 34, fill: C.tint2, stroke: C.blue });
-      s.ok1 = h.badge(1600, 560, 'ok', 26);
-      s.level = h.dotted('M170,545 L870,545', { w: 6, color: C.blue });
-      s.ringL = h.el('rect', { x: 330, y: 410, width: 380, height: 340, rx: 20, fill: 'none', stroke: C.red, 'stroke-width': 5 });
+      s.one = tile(h, 1400, 580, 360, 200, 'One run', { size: 34, fill: C.tint2, stroke: C.blue });
+      s.ok1 = h.badge(1598, 482, 'ok', 26);
+            s.ringL = h.el('rect', { x: 330, y: 410, width: 380, height: 340, rx: 20, fill: 'none', stroke: C.red, 'stroke-width': 5 });
       s.warn2 = h.badge(700, 420, 'warn', 26);
       s.g1 = docCard(h, 960, 900, 420, 80, 'OpenAI agent guide', { size: 28 });
       s.g2 = docCard(h, 520, 900, 420, 80, 'Anthropic cost guide', { size: 28 });
       s.g3 = docCard(h, 1400, 900, 420, 80, 'OpenAI token help', { size: 28 });
-      s.ringR = h.el('rect', { x: 1190, y: 425, width: 420, height: 345, rx: 20, fill: 'none', stroke: C.blue, 'stroke-width': 6 });
-      s.ok2 = h.badge(1600, 722, 'ok', 26);
+      s.ringR = h.el('rect', { x: 1206, y: 466, width: 388, height: 228, rx: 20, fill: 'none', stroke: C.blue, 'stroke-width': 6 });
+      s.ok2 = h.badge(1598, 678, 'ok', 26);
       return s;
     },
     update(h, s) {
@@ -407,7 +406,6 @@
       vis(h, s.warn1, 2, 0.9, { from: 0.4 }); vis(h, s.runsLab, 3, 0.8);
       vis(h, s.fix, 4, 0.2, { dy: -20, pl: [[5, 0]] });
       vis(h, s.one, 6, 0.3, { pl: [[12, 0]] }); vis(h, s.ok1, 6, 1.2, { from: 0.4 });
-      h.set(s.level, { o: h.seg(7, 0, 0.5) * (1 - h.seg(15, 0, 0.5)) });
       h.set(s.ringL, { o: h.seg(8, 0, 0.5) * (1 - h.seg(15, 0, 0.5)), s: 1 + 0.03 * Math.sin(Math.PI * h.seg(11, 0, 0.9, 'lin')) });
       vis(h, s.warn2, 9, 0.2, { from: 0.4, out: [15, 0] });
       vis(h, s.g1, 10, 0.2, { out: [13, 0] });
@@ -557,8 +555,8 @@
       const ys = [300, 430, 560, 690, 820];
       const pts = ['Tiers trade capability for price and speed.', 'Frontier output costs eighty times small output.', 'Compare cost per completed task.',
         'Start small or strong, then route down.', 'Smaller is enough when our tests say so.'];
-      s.pts = ys.map((y, i) => { const g = h.group(); h.circle(190, y, 32, { fill: C.navy, parent: g }); h.label(String(i + 1), 190, y + 2, { size: 32, weight: 700, color: C.white, parent: g }); docCard(h, 760, y, 1100, 96, pts[i], { size: 34, parent: g }); return g; });
-      s.lit = ys.map(y => halo(h, 760, y, 1116, 112, C.blue));
+      s.pts = ys.map((y, i) => { const g = h.group(); h.circle(190, y, 32, { fill: C.navy, parent: g }); h.label(String(i + 1), 190, y + 2, { size: 32, weight: 700, color: C.white, parent: g }); docCard(h, 805, y, 1100, 96, pts[i], { size: 34, parent: g }); return g; });
+      s.lit = ys.map(y => halo(h, 805, y, 1116, 112, C.blue));
       s.anchor = h.group();
       [0, 1, 2].forEach(i => docCard(h, 1600 + 10 * i, 480 + 10 * i, 190, 66, i === 2 ? 'Ticket' : '', { size: 22, parent: s.anchor }));
       h.label('10,000 tickets', 1610, 590, { size: 26, weight: 700, color: C.navy, parent: s.anchor });

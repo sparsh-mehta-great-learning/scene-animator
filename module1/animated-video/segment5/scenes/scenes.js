@@ -87,7 +87,7 @@
       s.p2 = pill(h, 300, 730, 400, 54, 'Reads carrier system', { fill: C.tint1, color: C.navy, stroke: C.tint3, size: 26, shadow: false });
       s.p3 = pill(h, 300, 795, 400, 54, 'Drafts messages', { fill: C.tint1, color: C.navy, stroke: C.tint3, size: 26, shadow: false });
       s.botWarn = h.badge(380, 340, 'warn', 22);
-      s.ringP = h.el('ellipse', { cx: 300, cy: 560, rx: 225, ry: 300, fill: 'none', stroke: C.blue, 'stroke-width': 6, 'stroke-dasharray': '2 14', 'stroke-linecap': 'round' });
+      s.ringP = h.el('ellipse', { cx: 312, cy: 560, rx: 218, ry: 300, fill: 'none', stroke: C.blue, 'stroke-width': 6, 'stroke-dasharray': '2 14', 'stroke-linecap': 'round' });
       s.q = h.label('What stops an agent, and who decides what it may touch?', 960, 935, { size: 42, weight: 700, color: C.navy });
       return s;
     },
@@ -129,11 +129,12 @@
       });
       s.chips = s.ys.map((y, k) => {
         const g = h.group();
-        h.card(1010, y, 1560, 100, { parent: g });
-        h.label(items[k], 270, y, { anchor: 'start', size: 38, weight: 700, color: C.navy, parent: g });
+        const tall = k === 0;           // first row also holds the four pills, so its box grows to contain them
+        h.card(1010, tall ? y + 35 : y, 1560, tall ? 170 : 100, { parent: g });
+        h.label(items[k], 270, tall ? y - 8 : y, { anchor: 'start', size: 38, weight: 700, color: C.navy, parent: g });
         return g;
       });
-      s.lit = s.ys.map(y => ring(h, 1010, y, 1560, 100, { sw: 5 }));
+      s.lit = s.ys.map((y, k) => k === 0 ? ring(h, 1010, y + 35, 1560, 170, { sw: 5 }) : ring(h, 1010, y, 1560, 100, { sw: 5 }));
       const P = [['Harness', 190, 365], ['Allowed tools', 270, 625], ['Limit', 140, 860], ['Input and output check', 420, 1170]];
       s.pills = P.map(p => pill(h, p[2], 345, p[1], 50, p[0], { size: 24, fill: C.blue, shadow: false }));
       return s;
@@ -182,15 +183,15 @@
       s.exA = tile(h, 330, 495, 330, 130, ['Read carrier', 'Draft email'], { size: 28, fill: C.tint1, shadow: false });
       s.lkA = h.dotted('M495,495 L611,495', { w: 6 });
       s.exB = h.group();
-      h.card(1590, 495, 330, 150, { fill: C.tint1, shadow: false, parent: s.exB });
-      h.label('Steps', 1470, 455, { anchor: 'end', size: 24, weight: 700, color: C.navy, parent: s.exB });
-      h.label('Dollars', 1470, 535, { anchor: 'end', size: 24, weight: 700, color: C.navy, parent: s.exB });
-      h.card(1595, 455, 200, 20, { r: 10, fill: C.white, stroke: C.tint3, shadow: false, parent: s.exB });
-      h.card(1595, 535, 200, 20, { r: 10, fill: C.white, stroke: C.tint3, shadow: false, parent: s.exB });
-      s.stepsFill = h.el('rect', { x: 1495, y: 445, width: 80, height: 20, rx: 10, fill: C.blue }, s.exB);
-      s.dolFill = h.el('rect', { x: 1495, y: 525, width: 200, height: 20, rx: 10, fill: C.blue }, s.exB);
-      h.el('line', { x1: 1695, y1: 508, x2: 1695, y2: 562, stroke: C.red, 'stroke-width': 4, 'stroke-dasharray': '6 6' }, s.exB);
-      s.lkB = h.dotted('M1259,495 L1425,495', { w: 6 });
+      h.card(1567, 495, 375, 150, { fill: C.tint1, shadow: false, parent: s.exB });
+      h.label('Steps', 1410, 455, { anchor: 'start', size: 24, weight: 700, color: C.navy, parent: s.exB });
+      h.label('Dollars', 1410, 535, { anchor: 'start', size: 24, weight: 700, color: C.navy, parent: s.exB });
+      h.card(1625, 455, 200, 20, { r: 10, fill: C.white, stroke: C.tint3, shadow: false, parent: s.exB });
+      h.card(1625, 535, 200, 20, { r: 10, fill: C.white, stroke: C.tint3, shadow: false, parent: s.exB });
+      s.stepsFill = h.el('rect', { x: 1525, y: 445, width: 80, height: 20, rx: 10, fill: C.blue }, s.exB);
+      s.dolFill = h.el('rect', { x: 1525, y: 525, width: 200, height: 20, rx: 10, fill: C.blue }, s.exB);
+      h.el('line', { x1: 1725, y1: 508, x2: 1725, y2: 562, stroke: C.red, 'stroke-width': 4, 'stroke-dasharray': '6 6' }, s.exB);
+      s.lkB = h.dotted('M1259,495 L1380,495', { w: 6 });
       s.stopB = h.badge(1740, 430, 'stop', 22);
       s.exC = h.group();
       h.card(1500, 880, 380, 120, { fill: C.tint1, shadow: false, parent: s.exC });
@@ -352,8 +353,8 @@
     build(h) {
       const s = {};
       s.cardL = h.card(520, 600, 700, 450); s.cardR = h.card(1400, 600, 700, 450);
-      s.hL = h.label('Turn limit', 520, 430, { size: 40, weight: 700, color: C.navy });
-      s.hR = h.label('Cost limit', 1400, 430, { size: 40, weight: 700, color: C.navy });
+      s.hL = h.label('Turn limit', 520, 408, { size: 40, weight: 700, color: C.navy });
+      s.hR = h.label('Cost limit', 1400, 408, { size: 40, weight: 700, color: C.navy });
       s.tL = h.card(520, 520, 616, 60, { r: 14, fill: C.tint1, stroke: C.tint3, shadow: false });
       s.seg = [];
       for (let k = 0; k < 8; k++) s.seg.push(h.el('rect', { x: 212 + k * 78, y: 492, width: 70, height: 56, rx: 10, fill: C.blue }));
@@ -363,7 +364,7 @@
       s.fB = h.el('rect', { x: 1092, y: 492, width: 1, height: 56, rx: 10, fill: C.blue });
       s.fR = h.el('rect', { x: 1367, y: 492, width: 1, height: 56, rx: 10, fill: C.red });
       s.cap = h.el('line', { x1: 1367, y1: 478, x2: 1367, y2: 562, stroke: C.ink, 'stroke-width': 4, 'stroke-dasharray': '6 6' });
-      s.capT = tag(h, 1367, 462, 150, '$0.50 cap');
+      s.capT = tag(h, 1367, 458, 150, '$0.50 cap');
       s.lblR = h.label('Dollars', 1400, 595, { size: 30, weight: 700, color: C.navy });
       s.stop4 = h.badge(1400, 655, 'stop', 24);
       s.stopT = tag(h, 520, 665, 280, 'Stops at step 8');
@@ -379,7 +380,7 @@
       s.dot = h.circle(1040, 290, 12, { fill: C.navy });
       s.hist = h.doc(760, 290, 110, 80); s.histL = h.label('Carrier history', 760, 350, { size: 22, weight: 600, color: C.grey });
       s.sent = tile(h, 960, 905, 1500, 70, 'A turn limit alone does not cap cost.', { size: 32, weight: 700, color: C.navy, fill: C.tint1 });
-      s.mon = h.label('MONITOR: Claude Sonnet 5.5 list price is $2 in and $10 out per million tokens; prices change often.', 960, 992, { size: 22, weight: 500, color: C.grey });
+      s.mon = h.label('Note: Claude Sonnet 5.5 list price is $2 in and $10 out per million tokens; prices change often.', 960, 992, { size: 22, weight: 500, color: C.blue, italic: true });
       s.litL = ring(h, 520, 600, 700, 450, { sw: 7 }); s.litR = ring(h, 1400, 600, 700, 450, { sw: 7 });
       return s;
     },
@@ -416,7 +417,7 @@
   SCENES.s07 = {
     build(h) {
       const s = {};
-      s.path = h.dotted('M300,520 L1620,520', { w: 6 });
+      s.path = h.dotted('M720,520 L1240,520', { w: 6 });
       s.bot = h.bot(940, 500, 1.1); s.botL = h.label('Agent loop', 940, 640, { size: 28, weight: 700, color: C.navy });
       s.ci = h.label('CI triage agent', 940, 690, { size: 28, weight: 600, color: C.grey });
       s.inT = tile(h, 590, 520, 260, 100, 'Input check', { size: 30, weight: 700, color: C.navy });
@@ -539,16 +540,16 @@
       s.rL = [row(520, 390, 'Length limit'), row(520, 455, 'Secret pattern'), row(520, 520, 'Allowed list'), row(520, 585, 'Turn cap')];
       s.unl = h.card(520, 650, 600, 52, { r: 16, fill: C.white, stroke: C.tint3, sw: 3, shadow: false }); s.unl.setAttribute('stroke-dasharray', '8 8');
       s.unlT = h.label('Unlisted case', 520, 650, { size: 24, weight: 600, color: C.grey });
-      s.cross = h.el('line', { x1: 250, y1: 672, x2: 790, y2: 628, stroke: C.grey, 'stroke-width': 4 });
+      s.cross = h.el('line', { x1: 430, y1: 650, x2: 610, y2: 650, stroke: C.grey, 'stroke-width': 4 });
       s.tL = [tag(h, 390, 740, 270, 'Near-zero cost'), tag(h, 670, 740, 250, 'Same answer')];
       s.rR = [row(1400, 390, 'Relevance check'), row(1400, 455, 'Safety check')];
       s.m1 = h.bot(1260, 590, 0.55); s.m2 = h.bot(1540, 590, 0.55);
       s.mArr = h.arrow(1320, 590, 1470, 590, { w: 8 });
       s.m1L = h.label('Writes answer', 1260, 668, { size: 24, weight: 600, color: C.grey });
-      s.bound = h.el('rect', { x: 1455, y: 515, width: 170, height: 170, rx: 20, fill: 'none', stroke: C.blue, 'stroke-width': 4, 'stroke-dasharray': '8 8' });
-      s.tR = [tag(h, 1180, 780, 230, 'Flexible'), tag(h, 1530, 780, 330, 'Extra model call')];
+      s.bound = h.el('rect', { x: 1485, y: 518, width: 110, height: 130, rx: 20, fill: 'none', stroke: C.blue, 'stroke-width': 4, 'stroke-dasharray': '8 8' });
+      s.tR = [tag(h, 1210, 780, 200, 'Flexible'), tag(h, 1540, 780, 300, 'Extra model call')];
       s.join = h.line('M870,540 L1050,540', { w: 8 });
-      s.litL = ring(h, 520, 540, 700, 600, { sw: 7 }); s.litR = ring(h, 1400, 540, 700, 600, { sw: 7 });
+      s.litL = ring(h, 520, 540, 716, 616, { sw: 7 }); s.litR = ring(h, 1400, 540, 716, 616, { sw: 7 });
       s.lead = h.person(900, 915, 0.5); s.leadL = h.label('Lead decides', 960, 915, { anchor: 'start', size: 28, weight: 700, color: C.navy });
       s.hi = tag(h, 1400, 905, 240, 'Highest risk', 'high');
       return s;
@@ -592,7 +593,7 @@
       const P = [['Run real cases', 420], ['Watch where runs stop', 800], ['Move the numbers', 1180], ['Test set checks', 1560]];
       s.pills = P.map(p => pill(h, p[1], 905, 350, 64, p[0], { size: 26, fill: C.blue, shadow: false }));
       s.pl = ring(h, 1180, 905, 350, 64, { r: 32, sw: 5 });
-      s.mon = h.label('MONITOR: CORE-Bench 42% to 95% for Opus 4.5 comes from one Anthropic article; scaffold and grading changed together.', 960, 992, { size: 22, weight: 500, color: C.grey });
+      s.mon = h.label('Note: CORE-Bench 42% to 95% for Opus 4.5 comes from one Anthropic article; scaffold and grading changed together.', 960, 992, { size: 22, weight: 500, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {
@@ -620,8 +621,8 @@
   SCENES.s11 = {
     build(h) {
       const s = {};
-      s.ringP = h.circle(270, 560, 165, { fill: 'none', stroke: C.tint3, sw: 8 });
-      s.ringB = h.circle(270, 560, 165, { fill: 'none', stroke: C.navy, sw: 8 });
+      s.ringP = h.circle(270, 560, 125, { fill: 'none', stroke: C.tint3, sw: 8 });
+      s.ringB = h.circle(270, 560, 125, { fill: 'none', stroke: C.navy, sw: 8 });
       s.bot = h.bot(270, 560, 1.1);
       const T = ['The harness sets tools, steps, time and money', 'The allowed list follows from risk', 'Cost gets its own limit in dollars', 'Checks live in code', 'Set limits by testing'];
       s.tiles = T.map((t, k) => {

@@ -248,7 +248,7 @@
       s.pB = pill(h, 900, 770, 330, 48, 'No strict budget', { size: 24, fill: C.blue });
       s.pV = pill(h, 1370, 770, 290, 48, 'Vendor example', { size: 24, fill: C.blue });
       s.pD = pill(h, 700, 770, 200, 48, 'Default', { size: 24 });
-      s.mon = h.label('MONITOR: effort names, defaults and the seven-times figure are vendor examples and change by model.', 960, 1000, { size: 22, weight: 500, color: C.grey });
+      s.mon = h.label('Note: effort names, defaults and the seven-times figure are vendor examples and change by model.', 960, 1000, { size: 22, weight: 500, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {
@@ -632,9 +632,9 @@
     build(h) {
       const s = {};
       s.anchor = h.group();
-      h.card(330, 520, 420, 190, { parent: s.anchor });
-      rect(h, 150, 480, 300, 16, C.tint3, { parent: s.anchor }); rect(h, 150, 520, 220, 16, C.tint3, { parent: s.anchor });
-      txt(h, 'Daily summary', 330, 580, 30, { parent: s.anchor });
+      h.card(300, 520, 360, 190, { parent: s.anchor });
+      rect(h, 150, 480, 240, 16, C.tint3, { parent: s.anchor }); rect(h, 150, 520, 170, 16, C.tint3, { parent: s.anchor });
+      txt(h, 'Daily summary', 300, 580, 30, { parent: s.anchor });
       s.aRect = s.anchor.firstChild;
       const T = ['Effort level and token surface set every call', 'Higher effort reads, calls, checks more', 'Fresh conversation for each piece of work', 'Run cheap first, rerun failures high', 'Tune effort before switching models'];
       s.tiles = T.map((t, i) => { const g = h.group(); h.card(1170, 320 + 140 * i, 1250, 104, { fill: C.white, parent: g }); h.label(t, 590, 320 + 140 * i, { size: 36, weight: 700, color: C.navy, anchor: 'start', parent: g }); return g; });

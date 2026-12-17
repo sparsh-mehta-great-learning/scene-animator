@@ -20,7 +20,7 @@
     const g = h.group(o.parent);
     h.card(cx, cy, w, hh, { r: 16, fill: o.fill, stroke: o.stroke, sw: o.sw, shadow: o.shadow, parent: g });
     h.el('rect', { x: cx - w / 2 + 14, y: cy - hh / 2 + 14, width: 10, height: hh - 28, rx: 5, fill: o.accent || C.blue }, g);
-    h.label(s, cx + 12, cy, { size: o.size || 26, weight: 600, color: C.ink, parent: g });
+    h.label(s, cx + (o.tx === undefined ? 12 : o.tx), cy, { size: o.size || 26, weight: 600, color: C.ink, parent: g });
     return g;
   }
   function tag(h, cx, cy) { return pill(h, cx, cy, 76, 42, 'ID', { size: 24, shadow: false }); }
@@ -69,7 +69,7 @@
       s.mod = pill(h, 520, 232, 860, 46, 'Foundations and Prompting for Agents', { fill: C.tint1, color: C.navy, size: 24, shadow: false });
       s.bot = h.bot(330, 560, 1.5);
       s.botLab = h.label('Shipment agent', 330, 705, { size: 30, weight: 700, color: C.navy });
-      s.ring = outline(h, 330, 575, 250, 250, C.blue, 60);
+      s.ring = outline(h, 330, 540, 250, 250, C.blue, 60);
       s.server = h.server(1560, 560, 170);
       s.srvLab = h.label('Order system', 1560, 690, { size: 30, weight: 700, color: C.navy });
       s.path = h.dotted('M470,560 L1440,560', { w: 7 });
@@ -124,10 +124,10 @@
       s.line = h.line('M170,290 L170,790', { w: 6, color: C.tint3 });
       s.nums = ys.map((y, i) => numCircle(h, i + 1, 170, y));
       s.rows = ys.map((y, i) => {
-        const g = h.group(); h.card(1030, y, 1380, 92, { r: 24, parent: g });
+        const g = h.group(); h.card(985, y, 1470, 92, { r: 24, parent: g });
         h.label(txt[i], 290, y, { anchor: 'start', size: 32, weight: 600, color: C.ink, parent: g }); return g;
       });
-      s.hl = ys.map(y => outline(h, 1030, y, 1380, 92, C.blue, 24));
+      s.hl = ys.map(y => outline(h, 985, y, 1470, 92, C.blue, 24));
       s.pills = ['Tool result', 'Error result', 'Retry limit'].map((t, i) => pill(h, 440 + 330 * i, 375, 290, 56, t, { fill: C.blue, size: 26, shadow: false }));
       return s;
     },
@@ -151,13 +151,13 @@
   SCENES.s03 = {
     build(h) {
       const s = {}, X = [340, 960, 1580];
-      s.req = docCard(h, X[0], 330, 360, 84, 'Order request');
-      s.reqTag = tag(h, X[0] + 180, 290);
+      s.req = docCard(h, X[0], 330, 440, 84, 'Order request');
+      s.reqTag = tag(h, X[0] + 168, 330);
       s.drop = h.dotted(`M${X[0]},378 L${X[0]},470`, { w: 6 });
-      s.res = docCard(h, X[0], 520, 360, 84, 'Order record');
-      s.resTag = tag(h, X[0] + 180, 480);
-      s.link = h.line(`M${X[0] + 180},312 L${X[0] + 180},458`, { w: 5, color: C.navy });
-      s.resHl = outline(h, X[0], 520, 380, 104, C.blue, 20);
+      s.res = docCard(h, X[0], 520, 440, 84, 'Order record');
+      s.resTag = tag(h, X[0] + 168, 520);
+      s.link = h.line(`M${X[0] + 168},351 L${X[0] + 168},499`, { w: 5, color: C.navy });
+      s.resHl = outline(h, X[0], 520, 464, 108, C.blue, 20);
       s.p1 = pill(h, X[0], 800, 320, 76, 'Tool result', { size: 32 });
       s.fail = docCard(h, X[1], 430, 400, 96, 'Order system timed out', { accent: C.red, stroke: C.red, size: 26 });
       s.failTag = tag(h, X[1] + 200, 388);
@@ -201,15 +201,15 @@
     build(h) {
       const s = {};
       s.bot = h.bot(250, 520, 1.4); s.botLab = h.label('Model', 250, 690, { size: 30, weight: 700, color: C.navy });
-      s.ring = outline(h, 250, 535, 230, 230, C.blue, 56);
+      s.ring = outline(h, 250, 520, 230, 270, C.blue, 56);
       s.srv = h.server(1560, 520, 170); s.srvLab = h.label('Order system', 1560, 690, { size: 30, weight: 700, color: C.navy });
       s.up = h.dotted('M380,420 L1440,420', { w: 7 }); s.dn = h.dotted('M1440,600 L380,600', { w: 7 });
-      s.call = h.group(); docCard(h, 460, 420, 230, 72, 'Tool call', { size: 26, parent: s.call }); s.call.appendChild(tag(h, 575, 392));
-      s.call2 = docCard(h, 1400, 450, 230, 72, 'Tool call', { size: 26 });
-      s.res = h.group(); docCard(h, 1380, 600, 230, 72, 'Result', { size: 26, parent: s.res }); s.res.appendChild(tag(h, 1495, 572));
-      s.resRed = outline(h, 1380, 600, 250, 92, C.red, 18); s.res.appendChild(s.resRed);
-      s.resStop = h.badge(1262, 566, 'stop', 24); s.res.appendChild(s.resStop);
-      s.res2 = docCard(h, 1400, 640, 230, 72, 'Result', { size: 26 });
+      s.call = h.group(); docCard(h, 460, 420, 320, 72, 'Tool call', { size: 26, tx: -20, parent: s.call }); s.call.appendChild(tag(h, 572, 420));
+      s.call2 = docCard(h, 1290, 450, 320, 72, 'Tool call', { size: 26, tx: -20 });
+      s.res = h.group(); docCard(h, 1280, 600, 320, 72, 'Result', { size: 26, tx: -20, parent: s.res }); s.res.appendChild(tag(h, 1392, 600));
+      s.resRed = outline(h, 1280, 600, 340, 92, C.red, 18); s.res.appendChild(s.resRed);
+      s.resStop = h.badge(1115, 564, 'stop', 24); s.res.appendChild(s.resStop);
+      s.res2 = docCard(h, 1290, 640, 320, 72, 'Result', { size: 26, tx: -20 });
       s.same = pill(h, 960, 510, 220, 54, 'Same ID', { size: 26, shadow: false });
       s.cont = pill(h, 260, 800, 300, 60, 'Model continues', { size: 26, fill: C.blue });
       s.stopBot = h.badge(430, 690, 'stop', 26);
@@ -222,17 +222,17 @@
       h.set(s.srvLab, { o: h.seg(1, 0.3, 0.5) });
       h.set(s.ring, { o: K(h, 0, [[2, 0, 0.5, 1], [4, 0, 0.5, 0.3], [9, 0, 0.4, 1], [10, 0, 0.5, 0.2], [21, 0, 0.5, 1]]) * 0.9, s: pulse(h, 21, 0.3, 0.12) });
       const tr = h.seg(5, 0.2, 1.8, 'inOut');
-      h.set(s.call, { o: h.seg(3, 0, 0.6), s: 0.9 + 0.1 * h.seg(3, 0, 0.6), x: 920 * tr });
+      h.set(s.call, { o: h.seg(3, 0, 0.6), s: 0.9 + 0.1 * h.seg(3, 0, 0.6), x: 820 * tr });
       const dm = 1 - 0.6 * h.seg(17, 0, 0.5) + 0.6 * h.seg(18, 0, 0.5);
       h.set(s.up, { o: h.seg(4, 0, 0.6) * dm }); h.set(s.dn, { o: h.seg(6, 0, 0.6) * dm });
       h.set(s.srv, { o: h.seg(1, 0, 0.6), x: 30 * (1 - h.seg(1, 0, 0.6)), s: 1 + 0.06 * h.seg(5, 1.8, 0.4) });
       const back = h.seg(10, 0.2, 1.8, 'inOut');
-      h.set(s.res, { o: h.seg(6, 0.2, 0.6), s: 0.9 + 0.1 * h.seg(6, 0.2, 0.6), x: -920 * back });
+      h.set(s.res, { o: h.seg(6, 0.2, 0.6), s: 0.9 + 0.1 * h.seg(6, 0.2, 0.6), x: -720 * back });
       h.set(s.resRed, { o: h.seg(7, 0, 0.5) }); h.set(s.resStop, { o: h.seg(7, 0.2, 0.5) });
       h.set(s.same, { o: h.seg(6, 1.2, 0.5) * (1 - h.seg(10, 0, 0.5)), s: (0.9 + 0.1 * h.seg(6, 1.2, 0.5)) * pulse(h, 19, 0, 0.1) });
       ap(h, s.cont, 11, 0.3, 0.6, { dx: -10 });
       h.set(s.call2, { o: h.seg(14, 0, 0.5) * (1 - h.seg(15, 0.5, 0.5)) });
-      h.set(s.res2, { o: h.seg(15, 0, 0.5) * (1 - h.seg(16, 0.2, 0.5)), x: -920 * h.seg(15, 0, 1.4, 'inOut') });
+      h.set(s.res2, { o: h.seg(15, 0, 0.5) * (1 - h.seg(16, 0.2, 0.5)), x: -720 * h.seg(15, 0, 1.4, 'inOut'), y: -135 * h.seg(15, 0, 1.4, 'inOut') });
       h.set(s.stopBot, { o: h.seg(16, 0.2, 0.5) * (1 - h.seg(18, 0, 0.5)) });
       ap(h, s.foot, 12, 0.2, 0.6, { dy: 24 });
       h.set(s.footHl, { o: h.seg(13, 0.2, 0.4) * 0.8 + 0.2 * h.seg(18, 0, 0.5) });
@@ -467,7 +467,7 @@
       s.rw = h.badge(1675, 445, 'warn', 24);
       s.tile = tile(h, 960, 850, 1160, 90, 'Tool edits help only when our own tests say so.', { size: 34, weight: 700, color: C.navy, fill: C.tint1 });
       s.tileHl = outline(h, 960, 850, 1160, 90, C.blue, 22);
-      s.mon = h.label('MONITOR: Benchmark figures come from one preprint (AT-AT, Telecom and Retail); recheck them before release.', 960, 985, { size: 22, weight: 500, color: C.grey });
+      s.mon = h.label('Note: Benchmark figures come from one preprint (AT-AT, Telecom and Retail); recheck them before release.', 960, 985, { size: 22, weight: 500, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {

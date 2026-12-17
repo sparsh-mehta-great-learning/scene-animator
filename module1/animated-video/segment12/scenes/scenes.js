@@ -350,7 +350,7 @@
       s.cards.forEach((c, i) => { A(h, c, 6, i * 0.4, 0.5, { dx: 20 }); h.set(s.links[i], { o: h.seg(6, i * 0.4, 0.5) }); });
       A(h, s.lede, 7, 0, 0.6, { dy: -20 });
       const on = [8, 10, 12, 14], off = [10, 12, 14, 16];
-      s.lits.forEach((l, i) => h.set(l, { o: h.seg(on[i], 0, 0.4) * (1 - (i === 3 ? 0.4 * h.seg(16, 0, 0.5) : h.seg(off[i], 0, 0.4))) }));
+      s.lits.forEach((l, i) => h.set(l, { o: h.seg(on[i], 0, 0.4) * (i === 3 ? 1 : 1 - h.seg(off[i], 0, 0.4)) }));
       A(h, s.again, 17, 0, 0.5, { from: 0.7 });
       const lp = h.seg(18, 0, 1.8, 'inOut');
       h.draw(s.loop, lp); h.set(s.loop, { o: lp > 0.001 ? 1 : 0 });
@@ -374,7 +374,7 @@
       s.dash = h.el('rect', { x: 556, y: 444, width: 618, height: 72, rx: 16, fill: 'none', stroke: C.yellow, 'stroke-width': 5, 'stroke-dasharray': '12 8' });
       s.pill = pill(h, 1500, 270, 230, 56, '15 models', { size: 28, fill: C.blue });
       s.tile = tile(h, 960, 860, 1500, 90, 'After two failed corrections, start a new conversation.', { size: 34, fill: C.tint1, stroke: C.navy, sw: 3, color: C.navy, weight: 700 });
-      s.mon = h.label('MONITOR: Controlled simulation in which the user never corrected wrong assumptions.', 960, 995, { size: 22, weight: 500, color: C.grey });
+      s.mon = h.label('Note: Controlled simulation in which the user never corrected wrong assumptions.', 960, 995, { size: 22, weight: 500, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {
@@ -414,7 +414,7 @@
       s.ok1 = h.badge(885, 398, 'ok', 20);
       s.glow = frame(h, 1400, 580, 780, 600, C.green, 6, 24);
       s.glowL = frame(h, 520, 580, 780, 600, C.blue, 5, 24);
-      s.mon = h.label('MONITOR: CORE-Bench scores come from one Anthropic article (modified 18 October 2026).', 960, 995, { size: 22, weight: 500, color: C.grey });
+      s.mon = h.label('Note: CORE-Bench scores come from one Anthropic article (modified 18 October 2026).', 960, 995, { size: 22, weight: 500, color: C.blue, italic: true });
       return s;
     },
     update(h, s) {
