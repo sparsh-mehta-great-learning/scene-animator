@@ -5,7 +5,7 @@ The page never sees the key. The server listens on 127.0.0.1 only.
 
 Run:  python hackathon/server.py            then open http://127.0.0.1:8765
 .env: OPENAI_API_KEY=sk-...                (required for the LLM; without it the page uses the offline reader)
-      OPENAI_MODEL=gpt-4.1-mini            (optional)
+      OPENAI_MODEL=gpt-6-luna            (optional)
       OPENAI_BASE_URL=https://api.openai.com/v1   (optional, for compatible endpoints)
       PORT=8765                            (optional)
 Standard library only."""
@@ -26,7 +26,7 @@ def load_env():
 
 load_env()
 KEY = os.environ.get("OPENAI_API_KEY", "")
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-4.1-mini")
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-6-luna")
 BASE = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 PORT = int(os.environ.get("PORT", "8765"))
 
@@ -49,11 +49,29 @@ Your job:
 Answer with JSON only: {"track": <int>, "tied": [<int>, <int>] or [], "reply": "<text>"}"""
 
 
+_SLIM = False  # set once a model rejects the optional parameters, so later calls skip them
+
+
 def openai_chat(messages):
-    body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.3, "response_format": {"type": "json_object"}}).encode()
-    req = urllib.request.Request(BASE + "/chat/completions", data=body, headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(json.loads(r.read())["choices"][0]["message"]["content"])
+    global _SLIM
+
+    def call(extra):
+        body = json.dumps(dict({"model": MODEL, "messages": messages}, **extra)).encode()
+        req = urllib.request.Request(BASE + "/chat/completions", data=body, headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            text = json.loads(r.read())["choices"][0]["message"]["content"]
+        m = re.search(r"\{.*\}", text, re.S)  # tolerate prose or code fences around the JSON
+        return json.loads(m.group(0) if m else text)
+
+    if not _SLIM:
+        try:
+            return call({"temperature": 0.3, "response_format": {"type": "json_object"}})
+        except urllib.error.HTTPError as e:
+            if e.code != 400:
+                raise
+            sys.stderr.write(f"{MODEL} rejected temperature or response_format; retrying without them\n")
+            _SLIM = True
+    return call({})
 
 
 def track2(payload):

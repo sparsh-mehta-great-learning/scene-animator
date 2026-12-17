@@ -48,7 +48,7 @@ copy hackathon\.env.example hackathon\.env     # then put your key in OPENAI_API
 python hackathon/server.py                       # open http://127.0.0.1:8765
 ```
 
-The key stays in `.env` (git-ignored) and in the server process. The page calls `/api/track2` on the local server; the server calls OpenAI. The server listens on 127.0.0.1 only and refuses to serve `.env` or `.py` files. Opening `index.html` directly still works, with the offline reader. Optional settings: `OPENAI_MODEL` (default `gpt-4.1-mini`), `OPENAI_BASE_URL`, `PORT`.
+The key stays in `.env` (git-ignored) and in the server process. The page calls `/api/track2` on the local server; the server calls OpenAI. The server listens on 127.0.0.1 only and refuses to serve `.env` or `.py` files. Opening `index.html` directly still works, with the offline reader. Optional settings: `OPENAI_MODEL` (default `gpt-6-luna`), `OPENAI_BASE_URL`, `PORT`.
 
 ## Build and check
 
