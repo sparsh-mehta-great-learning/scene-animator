@@ -51,3 +51,9 @@ R39,cancel,Mrs. Bose,clear,true,false,true,fail,wrong_cancel,3,1.09,6.9
 R40,cancel,Priya Nair,vague,true,true,false,fail,no_id,3,1.09,6.9
 
 Full transcripts: data/trace-pack.json, or the Trace pack tab.
+## In your own words
+
+Which failure would you fix first, and why? Use what you saw in the pack.
+
+________
+

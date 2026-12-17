@@ -10,7 +10,7 @@ if "--pack" in sys.argv:
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 fonts = "\n".join(f"@font-face {{ font-family: 'Montserrat'; font-weight: {w}; src: url(data:font/woff2;base64,{b64(A / 'fonts' / f'montserrat-{w}.woff2')}) format('woff2'); }}" for w in (500, 600, 700))
 css = (H / "kit" / "kit.css").read_text(encoding="utf-8")
-js = "\n".join((H / p).read_text(encoding="utf-8") for p in ["engine/engine-b.js", "kit/kit.js", "kit/chat.js", "tracks/track1.js", "tracks/track2.js", "tracks/track3.js", "app.js"])
+js = "\n".join((H / p).read_text(encoding="utf-8") for p in ["engine/engine-b.js", "kit/kit.js", "kit/chat.js", "kit/llm.js", "tracks/track1.js", "tracks/track2.js", "tracks/track3.js", "app.js"])
 pack = json.dumps(json.loads((H / "data" / "trace-pack.json").read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":"))
 html = (H / "index.src.html").read_text(encoding="utf-8")
 for k, v in {"/*@FONTS@*/": fonts, "/*@BG@*/": "data:image/png;base64," + b64(A / "backgrounds" / "bg.png"), "/*@CSS@*/": css, "/*@PACK@*/": pack, "/*@JS@*/": js}.items():

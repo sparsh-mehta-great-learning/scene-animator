@@ -68,3 +68,9 @@ R39,cancel,Mrs. Bose,clear,true,false,true,fail,wrong_cancel,3,1.09,6.9
 R40,cancel,Priya Nair,vague,true,true,false,fail,no_id,3,1.09,6.9
 
 Full transcripts: data/trace-pack.json, or the Trace pack tab.
+## In your own words
+
+Describe the loophole and your patch in two or three sentences, as you would in a code review.
+
+________
+

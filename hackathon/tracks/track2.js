@@ -178,7 +178,7 @@
 
   const Track2 = { QS, NPC, llm: null };
   // Ask the local server whether the LLM reader is available. Only when served over http(s).
-  if (/^https?:/.test(location.protocol)) fetch('api/health').then(r => r.json()).then(j => { if (j.llm) { Track2.llm = j; if (root) render(); } }).catch(() => { });
+  K.llm.ready(() => { Track2.llm = { model: K.llm.model }; if (root) render(); });
 
   async function classifyLLM(text, q) {
     const last = [...S.msgs].reverse().find(m => m.who === 'npc');
@@ -270,7 +270,15 @@
         h('div', { class: 'muted small' }, 'Reader: ' + (Track2.llm ? 'OpenAI ' + Track2.llm.model + (S.llmErr ? ' (fell back to offline ' + S.llmErr + 'x)' : '') : 'offline cue matcher (engine B)') + '. Use "Not what I meant" if it misreads you.'))));
   }
 
+  function coachNote() {
+    if (!K.llm.on || S.noteReq) return;
+    S.noteReq = true;
+    const path = S.path.map(p => { const q = QS[p.q], tr = q.tracks[p.track]; return { q: p.q + 1, link: q.link, said: p.said, read_as: tr.p, quality: tr.q, best: q.tracks.find(t => t.q === 'best').p }; });
+    K.llm.post('/api/debrief', { path }).then(j => { S.note = j.note; }).catch(() => { S.note = ''; }).then(() => { if (S.done) render(); });
+  }
+
   function debrief() {
+    coachNote();
     const base = S.path.reduce((a, p) => a + p.pts, 0), bonus = S.path.reduce((a, p) => a + p.bonus, 0);
     const label = { best: 'Best', partial: 'Partial', miss: 'Misconception' };
     return h('div', { class: 'row', style: { height: '100%' } },
@@ -281,6 +289,8 @@
         h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { reset(); render(); } }, 'Replay'), h('button', { class: 'btn ghost', onclick: () => K.download('launch-meeting-path.json', JSON.stringify({ path: S.path.map(p => ({ q: p.q + 1, mood: p.mood, said: p.said, read_as: QS[p.q].tracks[p.track].p, quality: QS[p.q].tracks[p.track].q, read_by: p.by, pts: p.pts, bonus: p.bonus })), events: K.events }, null, 1), 'application/json') }, 'Download path'))),
       h('div', { class: 'grow card scroll', style: { height: '100%' } },
         h('div', { class: 'h2', style: { marginBottom: '6px' } }, 'Your path through the launch meeting'),
+        K.llm.on ? h('div', { class: 'card tint', style: { marginBottom: '14px' } }, h('div', { class: 'h3', style: { fontSize: '18px', marginBottom: '6px' } }, "Coach's note"),
+          h('p', { class: 'p small' }, S.note == null ? 'Reading your path...' : (S.note || 'The coach could not reach the model this time. The rows below still show every move.'))) : null,
         h('p', { class: 'p muted', style: { marginBottom: '14px' } }, 'Read each row against the best move. Then replay and try a different line at the question that cost you most.'),
         S.path.map(p => {
           const q = QS[p.q], tr = q.tracks[p.track], best = q.tracks.find(t => t.q === 'best');

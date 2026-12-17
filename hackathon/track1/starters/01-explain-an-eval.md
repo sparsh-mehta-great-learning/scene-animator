@@ -15,3 +15,9 @@ Clinic, agent and patients are made up (Maple Grove Family Clinic, booking agent
 5. Have a second model grade each reply against a written rubric, then compare its grades with a nurse's on 30 runs  ->  ________
 6. Watch average response time on the ops dashboard  ->  ________
 
+## In your own words
+
+Jordan stops you in the corridor: what is an eval, and why doesn't the dashboard count as one? Answer in two or three sentences, using Mira as the example.
+
+________
+
