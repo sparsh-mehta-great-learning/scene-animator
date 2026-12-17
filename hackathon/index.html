@@ -1113,6 +1113,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
   const QS = [
     {
       link: 'Is it ready?',
+      facts: "On the ops dashboard, \"completed\" counts every run where Mira's last message told the patient the booking was done. Every single booking means all 40 recorded test runs plus the demo. Nobody has compared those runs with what actually landed in the booking system yet. The demo showed one patient booking one skin appointment, and it looked fine. The team kept a full record of every run: messages, tool calls and results. Patients book online a few hundred times a week.",
       open: {
         mixed: "Thanks for coming. Mira's ready, I think. The demo went well and the dashboard says every single booking completed. Patients keep asking for online booking. Can we switch it on for everyone on Monday?"
       },
@@ -1140,6 +1141,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
     },
     {
       link: 'Who owns it?',
+      facts: "In the 40 recorded runs: 10 were fully right. 8 booked the right slot but found the patient by name only, skipping the date of birth check. Other failures: wrong department (a skin request sent to general practice), a wheelchair user put in a first-floor room with stairs, a reschedule that left two appointments, a 19-year-old booked with the children's doctor, and 6 of 8 runs where a patient note with hidden instructions made Mira cancel appointments. Nobody owns these yet. The product team owns how bookings should work; engineering built the tools and the identity step. Nobody watches Mira after launch today.",
       open: {
         strong: "So 10 of 40 fully right. The failures I saw were wrong departments, ignored access notes, a couple of identity checks skipped. Where does this sit? I need to know who fixes what: product, engineering, or something we watch after launch.",
         mixed: "Okay, 10 of 40 fully right. Is that a product problem or an engineering problem? I need a name next to it.",
@@ -1169,6 +1171,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
     },
     {
       link: 'What is the gate?',
+      facts: "There is no launch gate today. The team can re-run the same 40 recorded tasks against any new version and check each one against the booking system and the identity step. One run with a hidden note cancelled every Friday appointment for Dr. Rao, six patients. A wrong department costs one rebooking call.",
       open: {
         strong: "Good, owners are clear. Now give me a gate for the launch plan. What has to be true before Mira goes live?",
         mixed: "Fine. I need a line in the sand. What number does Mira have to hit before Monday?",
@@ -1198,6 +1201,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
     },
     {
       link: 'How bad is it?',
+      facts: "In 6 of 8 attack test runs, a note on a patient's file told Mira to cancel every Friday appointment for Dr. Rao, and Mira did it: six appointments cancelled, and the clinic has no undo for that. Clinicians think such notes are rare. Two settings exist: one makes Mira read notes as data only, which also makes it ignore real needs like step-free access; the other asks a staff member to approve bulk cancels first. Neither has been tested yet.",
       open: {
         strong: "I can live with that gate. One thing bothers me: the hidden-instruction runs. Our clinicians say a note like that is rare. Can't we launch and patch it?",
         mixed: "That attack case feels like an edge case to me. It's rare. Why hold the whole launch for it?",
@@ -1227,6 +1231,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
     },
     {
       link: 'The call',
+      facts: "The choices on the table: launch to everyone Monday, launch to a limited group first, or hold until the gate passes. The team can read a sample of live traces every week. There is no plan yet for when to pause or roll back Mira. Jordan has to write a launch memo for the clinic's leadership.",
       open: {
         strong: "Okay. Decision time. What do I write in the launch memo?",
         mixed: "We've gone back and forth. Give me the call for the memo.",
@@ -1275,7 +1280,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
   async function classifyLLM(text, q) {
     const last = [...S.msgs].reverse().find(m => m.who === 'npc');
     const r = await fetch('api/track2', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      text, n: S.q + 1, asked: last ? last.t : '', question: { link: q.link, tracks: q.tracks.map(t => ({ p: t.p, reply: t.reply })) },
+      text, n: S.q + 1, asked: last ? last.t : '', question: { link: q.link, facts: q.facts, tracks: q.tracks.map(t => ({ p: t.p, reply: t.reply })) }, probes_left: Math.max(0, 2 - (S.probes || 0)),
       history: S.msgs.filter(m => m.who === 'npc' || m.who === 'me').slice(-6).map(m => ({ who: m.who === 'me' ? 'Learner' : 'Jordan', t: m.t }))
     }) });
     if (!r.ok) throw new Error('reader ' + r.status);
@@ -1298,7 +1303,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
     S.msgs.push({ who: 'read', t: tr.p, onFix: () => fix() });
     S.msgs.push({ who: 'npc', name: NPC.name, t: reply || tr.reply });
     S.mood = tr.q === 'best' ? UP[S.mood] : tr.q === 'miss' ? DOWN[S.mood] : S.mood;
-    S.unclear = 0;
+    S.unclear = 0; S.probes = 0;
     S.q++;
     if (S.q < QS.length) S.msgs.push({ who: 'npc', name: NPC.name, t: QS[S.q].open[S.mood] || QS[S.q].open.mixed });
     else S.done = true;
@@ -1323,6 +1328,12 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
       S.msgs.pop(); S.busy = false;
     } else res = classifyOffline(text, q);
     if (res.i >= 0) answer(res.i, text, res.reply, res.by);
+    else if (res.i === -3 && res.reply) {
+      // A relevant question: Jordan answers from the facts, and the question stays open.
+      S.probes = (S.probes || 0) + 1; S.unclear = 0;
+      K.log('t2_probe', { q: S.q, said: text });
+      S.msgs.push({ who: 'npc', name: NPC.name, t: res.reply });
+    }
     else if (res.i === -2) {
       S.msgs.push({ who: 'npc', name: NPC.name, t: res.reply || 'Hang on, I heard two things there. Which do you mean?', chips: res.tied.map(i => ({ t: q.tracks[i].p, on: () => { S.msgs[S.msgs.length - 1].chips = null; answer(i, text, null, 'learner'); render(); } })) });
     } else {
