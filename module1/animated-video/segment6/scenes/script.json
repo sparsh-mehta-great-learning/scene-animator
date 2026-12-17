@@ -5,6 +5,15 @@
   "profile": "maia",
   "scenes": [
     {
+      "id": "intro",
+      "title": "",
+      "tagline": "",
+      "bg": "blank.png",
+      "layout": "intro",
+      "cues": [],
+      "minDuration": 31
+    },
+    {
       "id": "s01",
       "title": "Knowing When to Stop",
       "tagline": "Three questions a junior analyst asks before starting",
@@ -1354,6 +1363,63 @@
           "text": "which is where we go next.",
           "dur": 2.8,
           "beat": "The ring pulses and holds"
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "title": "Key principles",
+      "tagline": "Knowing When to Stop",
+      "bg": "bg.png",
+      "layout": "numbered_list",
+      "cues": [
+        {
+          "id": "outroc1",
+          "text": "Every agent run ends as done, given up or handed back.",
+          "dur": 4.9,
+          "beat": "Principle card 1 rises in"
+        },
+        {
+          "id": "outroc2",
+          "text": "Done starts as the model’s signal, and our code confirms it.",
+          "dur": 4.9,
+          "beat": "Principle card 2 rises in"
+        },
+        {
+          "id": "outroc3",
+          "text": "Work we can undo runs to the end, and anything hard to undo waits.",
+          "dur": 6.2,
+          "beat": "Principle card 3 rises in"
+        },
+        {
+          "id": "outroc4",
+          "text": "We write each stop as a line we can check,",
+          "dur": 4.5,
+          "beat": "Principle card 4 rises in"
+        },
+        {
+          "id": "outroc5",
+          "text": "such as stopped after five hundred shipments.",
+          "dur": 3.3,
+          "beat": "Holds the finished picture"
+        },
+        {
+          "id": "outroc6",
+          "text": "The courier review was our test case,",
+          "dur": 3.3,
+          "beat": "The known card (The courier review) appears top right"
+        },
+        {
+          "id": "outroc7",
+          "text": "and any task we delegate has the same three exits.",
+          "dur": 4.5,
+          "beat": "A dotted arrow leads down to a stack of cards labelled Any delegated task"
+        },
+        {
+          "id": "outroc8",
+          "text": "We can walk away now and still know how the run ends.",
+          "dur": 5.3,
+          "beat": "All cards get a blue outline and a green check lands on the stack"
         }
       ]
     }

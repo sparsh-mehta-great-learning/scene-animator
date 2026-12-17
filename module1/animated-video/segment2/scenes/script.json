@@ -5,6 +5,15 @@
   "profile": "maia",
   "scenes": [
     {
+      "id": "intro",
+      "title": "",
+      "tagline": "",
+      "bg": "blank.png",
+      "layout": "intro",
+      "cues": [],
+      "minDuration": 30
+    },
+    {
       "id": "s01",
       "title": "Defining a Tool",
       "tagline": "What the model knows about a tool, and who told it",
@@ -1384,6 +1393,63 @@
           "text": "is where the next segment starts.",
           "dur": 2.8,
           "beat": "No new element; the previous beat holds"
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "title": "Key principles",
+      "tagline": "Defining a Tool",
+      "bg": "bg.png",
+      "layout": "numbered_list",
+      "cues": [
+        {
+          "id": "outroc1",
+          "text": "A tool reaches the model as a name, a description and a schema.",
+          "dur": 5.8,
+          "beat": "Principle card 1 rises in"
+        },
+        {
+          "id": "outroc2",
+          "text": "The description says when to use it, and when to leave it alone.",
+          "dur": 5.8,
+          "beat": "Principle card 2 rises in"
+        },
+        {
+          "id": "outroc3",
+          "text": "The schema lists the fields, so nothing gets invented.",
+          "dur": 4.1,
+          "beat": "Principle card 3 rises in"
+        },
+        {
+          "id": "outroc4",
+          "text": "And each tool says what it reads, what it does and what it keeps,",
+          "dur": 6.2,
+          "beat": "Principle card 4 rises in"
+        },
+        {
+          "id": "outroc5",
+          "text": "so a wrong call stays small.",
+          "dur": 2.8,
+          "beat": "Holds the finished picture"
+        },
+        {
+          "id": "outroc6",
+          "text": "That was the order lookup,",
+          "dur": 2.4,
+          "beat": "The known card (The order lookup) appears top right"
+        },
+        {
+          "id": "outroc7",
+          "text": "and every other tool we define gets the same treatment.",
+          "dur": 4.5,
+          "beat": "A dotted arrow leads down to a stack of cards labelled Any tool we define"
+        },
+        {
+          "id": "outroc8",
+          "text": "A colleague can now read our tool aloud and know when to call it.",
+          "dur": 6.2,
+          "beat": "All cards get a blue outline and a green check lands on the stack"
         }
       ]
     }
