@@ -2,7 +2,8 @@
    Backend: a state machine. Five questions, three hidden states (strong, mixed, weak), 13 nodes.
    Every question has five tracks: 1 best, 2 partial, 2 tempting misconceptions. The learner's free text
    is read into one track by a classifier. Default classifier: offline cue matcher (engine B mode).
-   A live model can replace it: set Track2.classify = async (text, question) => trackIndex or -1. */
+   Live reader: when the page runs from hackathon/server.py with OPENAI_API_KEY in hackathon/.env, an OpenAI model
+   picks the track and writes Jordan's reaction. Any failure falls back to the offline reader. */
 (function (g) {
   const { h } = K;
   const NPC = { name: 'Jordan Reyes', role: 'Clinic operations lead', initials: 'JR' };
@@ -170,7 +171,20 @@
     return tied.length === 1 ? { i: tied[0] } : { i: -2, tied };
   }
 
-  const Track2 = { QS, NPC, classify: null };
+  const Track2 = { QS, NPC, llm: null };
+  // Ask the local server whether the LLM reader is available. Only when served over http(s).
+  if (/^https?:/.test(location.protocol)) fetch('api/health').then(r => r.json()).then(j => { if (j.llm) { Track2.llm = j; if (root) render(); } }).catch(() => { });
+
+  async function classifyLLM(text, q) {
+    const last = [...S.msgs].reverse().find(m => m.who === 'npc');
+    const r = await fetch('api/track2', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      text, n: S.q + 1, asked: last ? last.t : '', question: { link: q.link, tracks: q.tracks.map(t => ({ p: t.p, reply: t.reply })) },
+      history: S.msgs.filter(m => m.who === 'npc' || m.who === 'me').slice(-6).map(m => ({ who: m.who === 'me' ? 'Learner' : 'Jordan', t: m.t }))
+    }) });
+    if (!r.ok) throw new Error('reader ' + r.status);
+    const j = await r.json();
+    return { i: j.track, tied: j.tied, reply: j.reply, by: 'llm' };
+  }
   let S;
   function reset() {
     S = { q: 0, mood: 'mixed', path: [], unclear: 0, msgs: [], hist: [], done: false, busy: false };
@@ -178,14 +192,14 @@
     S.msgs.push({ who: 'npc', name: NPC.name, t: QS[0].open.mixed });
   }
 
-  function answer(i, said) {
+  function answer(i, said, reply, by) {
     const q = QS[S.q], tr = q.tracks[i];
     S.hist.push({ q: S.q, mood: S.mood, msgs: S.msgs.length, path: S.path.length, unclear: S.unclear });
     const bonus = (S.mood === 'weak' && tr.q === 'best') ? 5 : 0;
-    S.path.push({ q: S.q, mood: S.mood, said, track: i, pts: PTS[tr.q], bonus });
-    K.log('t2_answer', { q: S.q, mood: S.mood, track: i, quality: tr.q, said });
+    S.path.push({ q: S.q, mood: S.mood, said, track: i, pts: PTS[tr.q], bonus, by: by || 'offline' });
+    K.log('t2_answer', { q: S.q, mood: S.mood, track: i, quality: tr.q, said, by: by || 'offline' });
     S.msgs.push({ who: 'read', t: tr.p, onFix: () => fix() });
-    S.msgs.push({ who: 'npc', name: NPC.name, t: tr.reply });
+    S.msgs.push({ who: 'npc', name: NPC.name, t: reply || tr.reply });
     S.mood = tr.q === 'best' ? UP[S.mood] : tr.q === 'miss' ? DOWN[S.mood] : S.mood;
     S.unclear = 0;
     S.q++;
@@ -197,7 +211,7 @@
     const last = S.hist.pop(); if (!last) return;
     const said = S.path[last.path].said;
     S.q = last.q; S.mood = last.mood; S.msgs.length = last.msgs; S.path.length = last.path; S.done = false;
-    S.msgs.push({ who: 'coach', t: 'Which of these is closest to what you meant?', chips: QS[S.q].tracks.map((tr, i) => ({ t: tr.p, on: () => { S.msgs.pop(); answer(i, said); render(); } })).sort((a, b) => a.t.length - b.t.length) });
+    S.msgs.push({ who: 'coach', t: 'Which of these is closest to what you meant?', chips: QS[S.q].tracks.map((tr, i) => ({ t: tr.p, on: () => { S.msgs.pop(); answer(i, said, null, 'learner'); render(); } })).sort((a, b) => a.t.length - b.t.length) });
     render();
   }
 
@@ -206,15 +220,18 @@
     S.msgs.push({ who: 'me', name: 'You', t: text });
     const q = QS[S.q];
     let res;
-    if (Track2.classify) { S.busy = true; render(); try { const i = await Track2.classify(text, q); res = { i }; } catch (e) { res = classifyOffline(text, q); } S.busy = false; }
-    else res = classifyOffline(text, q);
-    if (res.i >= 0) answer(res.i, text);
+    if (Track2.llm) {
+      S.busy = true; S.msgs.push({ who: 'coach', t: 'Jordan is thinking...' }); render();
+      try { res = await classifyLLM(text, q); } catch (e) { res = classifyOffline(text, q); S.llmErr = (S.llmErr || 0) + 1; K.log('t2_llm_error', { msg: String(e) }); }
+      S.msgs.pop(); S.busy = false;
+    } else res = classifyOffline(text, q);
+    if (res.i >= 0) answer(res.i, text, res.reply, res.by);
     else if (res.i === -2) {
-      S.msgs.push({ who: 'npc', name: NPC.name, t: 'Hang on, I heard two things there. Which do you mean?', chips: res.tied.map(i => ({ t: q.tracks[i].p, on: () => { S.msgs[S.msgs.length - 1].chips = null; answer(i, text); render(); } })) });
+      S.msgs.push({ who: 'npc', name: NPC.name, t: res.reply || 'Hang on, I heard two things there. Which do you mean?', chips: res.tied.map(i => ({ t: q.tracks[i].p, on: () => { S.msgs[S.msgs.length - 1].chips = null; answer(i, text, null, 'learner'); render(); } })) });
     } else {
       S.unclear++;
-      if (S.unclear < 2) S.msgs.push({ who: 'npc', name: NPC.name, t: "Sorry, I'm not sure what you want me to do with that. Can you put it in terms of Monday's launch?" });
-      else S.msgs.push({ who: 'coach', t: 'Jordan needs a position. Here are the readings the system can act on. Pick the closest, or type again.', chips: q.tracks.map((tr, i) => ({ t: tr.p, on: () => { S.msgs[S.msgs.length - 1].chips = null; answer(i, text); render(); } })).sort((a, b) => a.t.localeCompare(b.t)) });
+      if (S.unclear < 2) S.msgs.push({ who: 'npc', name: NPC.name, t: res.reply || "Sorry, I'm not sure what you want me to do with that. Can you put it in terms of Monday's launch?" });
+      else S.msgs.push({ who: 'coach', t: 'Jordan needs a position. Here are the readings the system can act on. Pick the closest, or type again.', chips: q.tracks.map((tr, i) => ({ t: tr.p, on: () => { S.msgs[S.msgs.length - 1].chips = null; answer(i, text, null, 'learner'); render(); } })).sort((a, b) => a.t.localeCompare(b.t)) });
     }
     render();
   }
@@ -239,7 +256,7 @@
           h('p', { class: 'p small muted', style: { marginTop: '12px' } }, 'Each question has five possible directions. Jordan reacts to the one your reply comes closest to, and the next question changes with it.')),
         h('div', { class: 'card tint' }, h('div', { class: 'h3', style: { marginBottom: '8px' } }, 'On the table (trace pack, v1)'),
           h('table', { class: 't' }, facts.map(f => h('tr', null, h('td', null, f[0]), h('td', { style: { textAlign: 'right', fontWeight: 700, color: 'var(--navy)' } }, f[1]))))),
-        h('div', { class: 'muted small' }, 'Reader: ' + (Track2.classify ? 'live model' : 'offline cue matcher (engine B)') + '. Use "Not what I meant" if it misreads you.'))));
+        h('div', { class: 'muted small' }, 'Reader: ' + (Track2.llm ? 'OpenAI ' + Track2.llm.model + (S.llmErr ? ' (fell back to offline ' + S.llmErr + 'x)' : '') : 'offline cue matcher (engine B)') + '. Use "Not what I meant" if it misreads you.'))));
   }
 
   function debrief() {
@@ -250,7 +267,7 @@
         h('div', { class: 'card', style: { textAlign: 'center' } }, K.ScoreRing(Math.min(1, base / 100), 'out of 100'), bonus ? h('div', { class: 'chip go', style: { marginTop: '10px' } }, '+' + bonus + ' recovery bonus') : null,
           h('p', { class: 'p small', style: { marginTop: '14px' } }, 'Each reply scores on its own merits: best 20, partial 10, misconception 0. A best reply while the meeting was going badly earns 5 more.')),
         h('div', { class: 'card tint' }, h('div', { class: 'h3' }, 'How the meeting felt'), h('div', { class: 'row', style: { gap: '10px', marginTop: '10px', flexWrap: 'wrap' } }, S.path.map(p => h('div', { class: 'col', style: { alignItems: 'center', gap: '4px' } }, K.Mood(p.mood), h('span', { class: 'small muted' }, 'Q' + (p.q + 1)))))),
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { reset(); render(); } }, 'Replay'), h('button', { class: 'btn ghost', onclick: () => K.download('launch-meeting-path.json', JSON.stringify({ path: S.path.map(p => ({ q: p.q + 1, mood: p.mood, said: p.said, read_as: QS[p.q].tracks[p.track].p, quality: QS[p.q].tracks[p.track].q, pts: p.pts, bonus: p.bonus })), events: K.events }, null, 1), 'application/json') }, 'Download path'))),
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { reset(); render(); } }, 'Replay'), h('button', { class: 'btn ghost', onclick: () => K.download('launch-meeting-path.json', JSON.stringify({ path: S.path.map(p => ({ q: p.q + 1, mood: p.mood, said: p.said, read_as: QS[p.q].tracks[p.track].p, quality: QS[p.q].tracks[p.track].q, read_by: p.by, pts: p.pts, bonus: p.bonus })), events: K.events }, null, 1), 'application/json') }, 'Download path'))),
       h('div', { class: 'grow card scroll', style: { height: '100%' } },
         h('div', { class: 'h2', style: { marginBottom: '6px' } }, 'Your path through the launch meeting'),
         h('p', { class: 'p muted', style: { marginBottom: '14px' } }, 'Read each row against the best move. Then replay and try a different line at the question that cost you most.'),

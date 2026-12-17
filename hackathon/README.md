@@ -18,7 +18,7 @@ The learner types free text. Behind it, each question has five tracks (1 best, 2
 
 - Default: an offline cue matcher (`classifyOffline` in `tracks/track2.js`). Each track lists cue groups; the track matching the most groups wins. A tie makes Jordan ask "which do you mean?"; two unclear replies in a row surface the five readings as suggestions.
 - Every reply shows "Read as: ..." with a "Not what I meant" control, so a misread costs nothing.
-- Live option: set `Track2.classify = async (text, question) => trackIndex` (or -1 for unclear) to use a model. Falls back to the cue matcher on error.
+- Live option (OpenAI): run the page from `server.py` with a key in `hackathon/.env` (see below). The model picks the track and writes Jordan's reaction, keeping the scripted facts. Any error falls back to the cue matcher, and the reader line under the chat says which one is active.
 
 Scoring: best 20, partial 10, misconception 0 per question, plus 5 for a best reply while the meeting is in the weak state.
 
@@ -37,8 +37,18 @@ Traps the engine produces on its own: a lucky first run, right outcome with wron
 | `tracks/track1.js`, `track2.js`, `track3.js` | The three tracks |
 | `data/trace-pack.json` | 40 runs, mock database, tag list, expert labels |
 | `track1/starters/*.md` | Starter file per exercise (also downloadable in the page) |
+| `server.py` | Local server: serves the page and runs the OpenAI reader for Track 2 |
 | `build.py` | Assembles `index.html` from `index.src.html` and the files above |
 | `tools/gen_trace_pack.py`, `tools/qa.py` | Regenerate the pack; headless check with screenshots to `qa/` |
+
+## Running with the LLM reader
+
+```
+copy hackathon\.env.example hackathon\.env     # then put your key in OPENAI_API_KEY
+python hackathon/server.py                       # open http://127.0.0.1:8765
+```
+
+The key stays in `.env` (git-ignored) and in the server process. The page calls `/api/track2` on the local server; the server calls OpenAI. The server listens on 127.0.0.1 only and refuses to serve `.env` or `.py` files. Opening `index.html` directly still works, with the offline reader. Optional settings: `OPENAI_MODEL` (default `gpt-4.1-mini`), `OPENAI_BASE_URL`, `PORT`.
 
 ## Build and check
 
