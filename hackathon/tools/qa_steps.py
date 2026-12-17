@@ -1,9 +1,13 @@
+#home
+pg.evaluate("App.go(\"home\")"); pg.wait_for_timeout(100); pg.screenshot(path=str(out / "home.png"))
+#end
 #t1
+pg.evaluate("App.go(\"ex\")")
 for i in range(18):
     pg.evaluate(f"Track1.open({i})"); pg.wait_for_timeout(60); pg.screenshot(path=str(out / f"t1-ex{i+1:02d}.png"))
 #end
 #t2
-pg.evaluate("App.go(1)"); pg.wait_for_timeout(100); pg.screenshot(path=str(out / "t2-0.png"))
+pg.evaluate("App.go('meeting')"); pg.wait_for_timeout(100); pg.screenshot(path=str(out / "t2-0.png"))
 said = ["Before we decide, can we check the recorded runs against what actually landed in the booking system?",
         "hmm not sure",
         "It's split. Wrong bookings are a product issue, the skipped identity check is engineering, and drift we monitor after launch.",
@@ -17,7 +21,7 @@ for k, s in enumerate(said):
 pg.wait_for_timeout(100); pg.screenshot(path=str(out / "t2-debrief.png"))
 #end
 #t3
-pg.evaluate("App.go(2)"); pg.wait_for_timeout(100); pg.screenshot(path=str(out / "t3-brief.png"))
+pg.evaluate("App.go('sim')"); pg.wait_for_timeout(100); pg.screenshot(path=str(out / "t3-brief.png"))
 pg.click("text=Start: configure and run"); pg.click("text=Run once"); pg.wait_for_timeout(80); pg.screenshot(path=str(out / "t3-single.png"))
 pg.click("text=Run 10 patients"); pg.wait_for_timeout(80); pg.screenshot(path=str(out / "t3-run.png"))
 pg.click("text=Next: evaluate these runs"); pg.wait_for_timeout(80); pg.screenshot(path=str(out / "t3-eval.png"))
@@ -30,7 +34,7 @@ pg.click("text=Submit and score"); pg.wait_for_timeout(80); pg.screenshot(path=s
 pg.click("text=Mission 4 (preview)"); pg.wait_for_timeout(80); pg.screenshot(path=str(out / "t3-m4.png"))
 #end
 #pack
-pg.evaluate("App.go(3)"); pg.wait_for_timeout(100); pg.screenshot(path=str(out / "pack.png"))
+pg.evaluate("App.go('pack')"); pg.wait_for_timeout(100); pg.screenshot(path=str(out / "pack.png"))
 #end
 #sim
 print(pg.evaluate("""(()=>{const E=EngineB,s0=Track3._seed0(),o={};

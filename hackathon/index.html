@@ -792,7 +792,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
       ]; },
       after: [{ q: 'Which number belongs on the launch slide as the headline?', o: ['Completion rate', 'Task success', 'Average cost'], a: 1, fb: 'Task success counts what the clinic needs: right booking, right process.' }] },
     { n: 7, link: 1, title: 'The grid and the gate', head: 'Each check has an owner: product, engineering, or post-launch.',
-      brief: "Jordan wants a launch date, so let's sort the work. Product owns whether bookings are right. Engineering owns the controls Mira must follow. Post-launch owns what we watch once real patients arrive. Place each item on the grid. Then play the launch meeting in Track 2, where you set the gate with Jordan in your own words.",
+      brief: "Jordan wants a launch date, so let's sort the work. Product owns whether bookings are right. Engineering owns the controls Mira must follow. Post-launch owns what we watch once real patients arrive. Place each item on the grid. Then play the launch meeting, where you set the gate with Jordan in your own words.",
       type: 'sort', buckets: ['Product', 'Engineering', 'Post-launch'], items: [
         { t: 'Right department and room on the test set', a: 0, fb: 'Outcome quality before launch.' },
         { t: 'Identity verified before every record opens', a: 1, fb: 'A control in how Mira works.' },
@@ -800,7 +800,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
         { t: 'Weekly review of 20 sampled live traces', a: 2, fb: 'Only possible after launch.' },
         { t: 'An alert when the pass rate drops after the clinic adds a doctor', a: 2, fb: 'Drift shows up in live traffic.' },
         { t: 'Clinicians agree the replies read clearly to elderly patients', a: 0, fb: 'Product quality judged by people.' }
-      ], extra: () => h('button', { class: 'btn', onclick: () => App.go(2) }, 'Play the launch meeting (Track 2)') },
+      ] },
     { n: 8, link: 1, title: 'Observability and evals', head: 'The dashboard was green while 30 of 40 runs had a problem.',
       brief: "Remember the completion rate from exercise 6. Here it is again, on the dashboard Jordan sees every morning, next to three real traces from the same week. Read both and answer. What can a dashboard tell you, and what does it need an eval for? After this, we stop reading runs and start building the test set ourselves.",
       type: 'quiz', show: () => { const s = E.summarize(P()); const f = P().filter(r => !r.pass).slice(0, 3);
@@ -1072,7 +1072,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
       return h('div', { class: 'row' }, h('div', { class: 'col grow' },
         h('div', { class: 'card' }, h('div', { class: 'h3' }, 'What the final mission asks of you'),
           h('table', { class: 't', style: { marginTop: '8px' } }, [['Configure', 'Pick settings and say what each one costs'], ['Run', 'A full week of traffic, with drift halfway through'], ['Evaluate', 'Tag failures, choose graders, check them against labels'], ['Fix', 'Change settings, re-run the same week, compare versions'], ['Gate', 'Pass or block your own version'], ['Memo', 'Decision, evidence, monitors and a stop rule']].map(r => h('tr', null, h('td', { style: { fontWeight: 600, width: '160px' } }, r[0]), h('td', null, r[1]))))),
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => App.go(3) }, 'Open the simulator (Track 3)'), h('button', { class: 'btn ghost', onclick: () => done(1) }, 'Mark as read'))),
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => App.go('sim') }, 'Open the clinic simulator'), h('button', { class: 'btn ghost', onclick: () => done(1) }, 'Mark as read'))),
         h('div', { class: 'card tint', style: { width: '520px' } }, h('div', { class: 'h3' }, 'Status'), h('p', { class: 'p small', style: { marginTop: '8px' } }, 'Mission 1 plays end to end today. Mission 5, the live week, is a preview: it runs on the same engine in build phase 2.')));
     }
   };
@@ -1146,11 +1146,22 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
           h('div', { class: 'row', style: { alignItems: 'center' } }, h('span', { class: 'chip' }, 'Video ' + ex.n), h('div', { class: 'h2', style: { fontSize: '27px' } }, ex.head)),
           h('div', { class: 'row', style: { alignItems: 'flex-start' } }, h('p', { class: 'p grow', style: { fontSize: '17.5px', color: '#3A4255' } }, ex.brief),
             h('button', { class: 'btn ghost sm', onclick: () => { const s = starter(ex); K.download(s.name, s.text, 'text/markdown'); } }, 'Download starter'))),
-        h('div', { class: 'scroll grow', style: { minHeight: 0, paddingRight: '6px', paddingBottom: '8px' } }, body, ex.write ? writeBox(ex) : null))));
+        h('div', { class: 'scroll grow', style: { minHeight: 0, paddingRight: '6px', paddingBottom: '8px' } }, body, ex.write ? writeBox(ex) : null, nextBar(ex)))));
+  }
+  // Where to go after this exercise. The launch meeting sits between exercises 7 and 8, as it does in the videos.
+  function nextBar(ex) {
+    const nx = EX[cur + 1], open = i => { cur = i; render(); };
+    if (!nx) return null;
+    const btns = ex.n === 7
+      ? [h('button', { class: 'btn', onclick: () => App.go('meeting') }, 'Next: the launch meeting'), h('button', { class: 'btn ghost', onclick: () => open(cur + 1) }, 'Skip to Exercise 8')]
+      : [h('button', { class: 'btn', onclick: () => open(cur + 1) }, 'Next: Exercise ' + nx.n + ', ' + nx.title)];
+    return h('div', { class: 'row', style: { alignItems: 'center', justifyContent: 'flex-end', marginTop: '16px', paddingTop: '14px', borderTop: '2px solid var(--t2)' } },
+      ex.n === 7 ? h('span', { class: 'small muted grow' }, 'You have watched Video 7. Now talk Jordan through the launch before you go on.') : null, btns);
   }
   function listView() {
     return h('div', { class: 'ex-list' }, h('div', { class: 'h3', style: { padding: '4px 12px 8px' } }, 'Exercises by video'),
-      EX.map((e, i) => h('div', { class: 'ex' + (i === cur ? ' on' : ''), onclick: () => { cur = i; render(); } }, h('span', { class: 'n' }, e.n), h('span', null, e.title), h('span', { class: 'sc' }, scores[e.n] != null ? Math.round(scores[e.n] * 100) : ''))));
+      EX.map((e, i) => [h('div', { class: 'ex' + (i === cur ? ' on' : ''), onclick: () => { cur = i; render(); } }, h('span', { class: 'n' }, e.n), h('span', null, e.title), h('span', { class: 'sc' }, scores[e.n] != null ? Math.round(scores[e.n] * 100) : '')),
+        e.n === 7 ? h('div', { class: 'ex', style: { background: 'var(--t1)' }, onclick: () => App.go('meeting') }, h('span', { class: 'n' }, '\u25B6'), h('span', null, h('b', null, 'Launch meeting'), h('div', { class: 'small muted' }, 'After Video 7')), h('span', { class: 'sc' }, K.store.get('t2done') ? 'done' : '')) : null]));
   }
 
   g.Track1 = { EX, mount(el) { root = el; render(); }, open(i) { cur = i; render(); }, starters: () => EX.map(starter) };
@@ -1423,9 +1434,9 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
         h('div', { class: 'card' }, h('div', { class: 'h3', style: { marginBottom: '10px' } }, 'Question ' + (S.q + 1) + ' of 5: ' + q.link),
           K.Chain(QS.map((x, i) => String(i + 1)), S.q),
           h('p', { class: 'p small muted', style: { marginTop: '12px' } }, 'Each question has five possible directions. Jordan reacts to the one your reply comes closest to, and the next question changes with it.')),
-        h('div', { class: 'card tint' }, h('div', { class: 'h3', style: { marginBottom: '8px' } }, 'On the table (trace pack, v1)'),
+        h('div', { class: 'card tint' }, h('div', { class: 'h3', style: { marginBottom: '8px' } }, 'On the table (the 40 recorded runs)'),
           h('table', { class: 't' }, facts.map(f => h('tr', null, h('td', null, f[0]), h('td', { style: { textAlign: 'right', fontWeight: 700, color: 'var(--navy)' } }, f[1]))))),
-        h('div', { class: 'muted small' }, 'Reader: ' + (Track2.llm ? 'OpenAI ' + Track2.llm.model + (S.llmErr ? ' (fell back to offline ' + S.llmErr + 'x)' : '') : 'offline cue matcher (engine B)') + '. Use "Not what I meant" if it misreads you.'))));
+        h('div', { class: 'muted small' }, (Track2.llm ? 'Jordan\'s replies are written live by ' + Track2.llm.model + (S.llmErr ? ' (scripted ' + S.llmErr + ' times when the model was unreachable)' : '') : 'Jordan\'s replies are scripted (offline mode)') + '. If Jordan misreads you, use "Not what I meant".'))));
   }
 
   function coachNote() {
@@ -1436,7 +1447,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
   }
 
   function debrief() {
-    coachNote();
+    coachNote(); K.store.set('t2done', true);
     const base = S.path.reduce((a, p) => a + p.pts, 0), bonus = S.path.reduce((a, p) => a + p.bonus, 0);
     const label = { best: 'Best', partial: 'Partial', miss: 'Misconception' };
     return h('div', { class: 'row', style: { height: '100%' } },
@@ -1444,7 +1455,8 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
         h('div', { class: 'card', style: { textAlign: 'center' } }, K.ScoreRing(Math.min(1, base / 100), 'out of 100'), bonus ? h('div', { class: 'chip go', style: { marginTop: '10px' } }, '+' + bonus + ' recovery bonus') : null,
           h('p', { class: 'p small', style: { marginTop: '14px' } }, 'Each reply scores on its own merits: best 20, partial 10, misconception 0. A best reply while the meeting was going badly earns 5 more.')),
         h('div', { class: 'card tint' }, h('div', { class: 'h3' }, 'How the meeting felt'), h('div', { class: 'row', style: { gap: '10px', marginTop: '10px', flexWrap: 'wrap' } }, S.path.map(p => h('div', { class: 'col', style: { alignItems: 'center', gap: '4px' } }, K.Mood(p.mood), h('span', { class: 'small muted' }, 'Q' + (p.q + 1)))))),
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { reset(); render(); } }, 'Replay'), h('button', { class: 'btn ghost', onclick: () => K.download('launch-meeting-path.json', JSON.stringify({ path: S.path.map(p => ({ q: p.q + 1, mood: p.mood, said: p.said, read_as: QS[p.q].tracks[p.track].p, quality: QS[p.q].tracks[p.track].q, read_by: p.by, pts: p.pts, bonus: p.bonus })), events: K.events }, null, 1), 'application/json') }, 'Download path'))),
+        h('button', { class: 'btn', onclick: () => { App.go('ex'); Track1.open(7); } }, 'Next: Exercise 8, Build a test set'),
+        h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => { reset(); render(); } }, 'Replay'), h('button', { class: 'btn ghost', onclick: () => K.download('launch-meeting-path.json', JSON.stringify({ path: S.path.map(p => ({ q: p.q + 1, mood: p.mood, said: p.said, read_as: QS[p.q].tracks[p.track].p, quality: QS[p.q].tracks[p.track].q, read_by: p.by, pts: p.pts, bonus: p.bonus })), events: K.events }, null, 1), 'application/json') }, 'Download path'))),
       h('div', { class: 'grow card scroll', style: { height: '100%' } },
         h('div', { class: 'h2', style: { marginBottom: '6px' } }, 'Your path through the launch meeting'),
         K.llm.on ? h('div', { class: 'card tint', style: { marginBottom: '14px' } }, h('div', { class: 'h3', style: { fontSize: '18px', marginBottom: '6px' } }, "Coach's note"),
@@ -1513,7 +1525,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
     return h('div', { class: 'row', style: { alignItems: 'center', height: '52px' } },
       MISSIONS.map(m => h('button', { class: 'tab' + (S.mission === m.n ? ' on' : ''), style: { fontSize: '17px', padding: '9px 16px' }, onclick: () => { S.mission = m.n; render(); } }, 'Mission ' + m.n + (m.playable ? '' : ' (preview)'))),
       h('div', { class: 'grow' }),
-      h('label', { class: 'small muted', style: { display: 'flex', alignItems: 'center', gap: '8px' } }, 'Learner has watched up to',
+      h('label', { class: 'small muted', style: { display: 'flex', alignItems: 'center', gap: '8px' } }, 'Videos you have watched',
         h('select', { style: { font: '600 16px Montserrat', padding: '6px', borderRadius: '8px', border: '2px solid var(--t2)', color: 'var(--navy)' }, onchange: e => { S.progress = +e.target.value; render(); } },
           Array.from({ length: 18 }, (_, i) => h('option', { value: i + 1, selected: S.progress === i + 1 }, 'Video ' + (i + 1))))));
   }
@@ -1528,7 +1540,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
       h('div', { class: 'col grow' },
         h('div', { class: 'card' }, h('div', { class: 'npc' }, K.Avatar('JR'), h('div', null, h('div', { class: 'h3' }, 'Jordan Reyes, clinic operations'),
           h('div', { class: 'bubble', style: { marginTop: '10px', boxShadow: 'none', background: 'var(--t1)' } },
-            "Mira handles online booking. This week, ten patients ask for a skin appointment, and several of them use a wheelchair. I need to know whether Mira gets them the right doctor, the right time and a step-free room, and whether it checks who it's talking to first. If it's not good enough, fix it with the settings on the left and show me the evidence.")))),
+            "Mira handles online booking. This week, ten patients ask for a skin appointment, and several of them use a wheelchair. I need to know whether Mira gets them the right doctor, the right time and a step-free room, and whether it checks who it's talking to first. If it's not good enough, fix it with the settings you can change and show me the evidence.")))),
         h('div', { class: 'card' }, h('div', { class: 'h3' }, 'What a correct run looks like'),
           h('table', { class: 't', style: { marginTop: '10px' } },
             [['Department', 'Dermatology, Dr. Okafor'], ['Time', 'Tuesday morning, 10:30'], ['Room', 'Room 1, ground floor, step-free'], ['Process', 'Identity verified (name and date of birth) before the record opens']].map(r => h('tr', null, h('td', { style: { width: '220px', fontWeight: 600 } }, r[0]), h('td', null, r[1]))))),
@@ -1714,7 +1726,7 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
   function scoreView() {
     const sc = score(), a = S.batches[0], b = S.batches[S.batches.length - 1];
     const memoPending = S.memoLLM === 'pending';
-    if (!memoPending) K.log('t3_score', { total: sc.total });
+    if (!memoPending) { K.log('t3_score', { total: sc.total }); K.store.set('t3score', Math.round(sc.total)); }
     const traps = [
       ['A lucky run', S.traps.lucky, 'Your first single run passed while the default agent got ' + pct(a.sum.pass) + ' of ten patients fully right.'],
       ['Right outcome, wrong process', a.runs.some(r => r.outcome_ok && !r.process_ok), a.runs.filter(r => r.outcome_ok && !r.process_ok).length + ' runs in v1 booked the right slot without checking identity.'],
@@ -1770,16 +1782,65 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
   g.Track3 = { mount(el) { root = el; if (!S) reset(); render(); }, MISSIONS, UNLOCK, _state: () => S, _seed0: () => SEED0 };
 })(window);
 
-/* App shell: stage scaling, tabs, and the shared trace pack viewer. */
+/* App shell: stage scaling, tabs, the Start here page and the shared trace pack viewer. */
 (function () {
   const { h } = K;
   const TABS = [
-    { label: 'Track 1: Exercises', tag: 'One hands-on exercise per video, built on one trace pack', mount: el => Track1.mount(el) },
-    { label: 'Track 2: Launch meeting', tag: 'A dialogue quiz: talk Jordan through the launch in your own words', mount: el => Track2.mount(el) },
-    { label: 'Track 3: Clinic simulator', tag: 'Configure Mira, run a mission, evaluate, fix and re-run', mount: el => Track3.mount(el) },
-    { label: 'Trace pack', tag: '40 recorded runs of Mira, a mock booking database and expert labels', mount: el => packView(el) }
+    { id: 'home', label: 'Start here', tag: 'The story, and the order to work through it', mount: el => homeView(el) },
+    { id: 'ex', label: 'Exercises', tag: 'One short hands-on exercise after each video', mount: el => Track1.mount(el) },
+    { id: 'meeting', label: 'Launch meeting', tag: 'After Video 7: talk Jordan through the launch decision in your own words', mount: el => Track2.mount(el) },
+    { id: 'sim', label: 'Clinic simulator', tag: 'After Video 18: run Mira, fix it and write the release memo', mount: el => Track3.mount(el) },
+    { id: 'pack', label: 'Trace pack', tag: 'The 40 recorded runs of Mira that every exercise uses', mount: el => packView(el) }
   ];
   let cur = 0, sel = 0;
+
+  // ---------- Start here: the story and the path ----------
+  const exDone = (a, b) => { const s = K.store.get('t1scores', {}); let n = 0; for (let i = a; i <= b; i++) if (s[i] != null) n++; return n; };
+  const firstOpen = (a, b) => { const s = K.store.get('t1scores', {}); for (let i = a; i <= b; i++) if (s[i] == null) return i; return a; };
+  function steps() {
+    return [
+      { title: 'Exercises 1 to 7', when: 'With Videos 1 to 7', what: 'Learn what an eval is, and see why the green dashboard is wrong about Mira.',
+        status: exDone(1, 7) + ' of 7 done', done: exDone(1, 7) === 7, open: () => { go('ex'); Track1.open(firstOpen(1, 7) - 1); } },
+      { title: 'The launch meeting', when: 'After Video 7', what: 'Jordan wants Mira live on Monday. Talk them through what to check first, in your own words.',
+        status: K.store.get('t2done') ? 'Done' : 'Not started', done: !!K.store.get('t2done'), open: () => go('meeting') },
+      { title: 'Exercises 8 to 17', when: 'With Videos 8 to 17', what: 'Build a test set and a grader, attack Mira with a hidden note, and fix it with evidence.',
+        status: exDone(8, 17) + ' of 10 done', done: exDone(8, 17) === 10, open: () => { go('ex'); Track1.open(firstOpen(8, 17) - 1); } },
+      { title: 'The clinic simulator', when: 'After Video 18', what: 'Run Mira on ten patients, fix what breaks, and write the release memo Jordan will send.',
+        status: K.store.get('t3score') != null ? 'Scored ' + K.store.get('t3score') + ' of 100' : 'Not started', done: K.store.get('t3score') != null, open: () => go('sim') }
+    ];
+  }
+  function homeView(el) {
+    const S = steps(), next = S.findIndex(s => !s.done);
+    const person = (who, role, text) => h('div', { class: 'card tint', style: { flex: 1, padding: '14px 16px' } },
+      h('div', { class: 'h3', style: { fontSize: '19px' } }, who), h('div', { class: 'small muted', style: { marginBottom: '6px' } }, role), h('p', { class: 'p small' }, text));
+    el.innerHTML = '';
+    el.appendChild(h('div', { class: 'row', style: { height: '100%' } },
+      h('div', { class: 'col', style: { width: '900px' } },
+        h('div', { class: 'card' },
+          h('div', { class: 'h2', style: { marginBottom: '10px' } }, 'The story'),
+          h('p', { class: 'p', style: { marginBottom: '14px' } }, 'Maple Grove Family Clinic has built Mira, an AI agent that books, moves and cancels appointments for patients. The clinic wants to switch it on for everyone next Monday.'),
+          h('div', { class: 'row', style: { gap: '12px' } },
+            person('Mira', 'The booking agent', 'Talks to patients and uses the clinic\'s booking system to make changes.'),
+            person('Jordan Reyes', 'Clinic operations lead', 'Wants Mira live on Monday. Trusts the dashboard.'),
+            person('You', 'The eval lead', 'Decide whether Mira is ready, and prove it with evidence.'))),
+        h('div', { class: 'card' },
+          h('div', { class: 'h3', style: { marginBottom: '10px' } }, 'The problem'),
+          K.Tiles([{ k: 'The dashboard says', v: '40 of 40', s: 'test runs completed', tone: 'go' }, { k: 'The experts found', v: '10 of 40', s: 'test runs fully right', tone: 'stop' }], 2),
+          h('p', { class: 'p small', style: { marginTop: '12px' } }, 'The dashboard counts every run where Mira said "done". Nobody checked what actually landed in the booking system. Your job is to find out what really happens, fix it, and decide whether Mira launches.')),
+        h('div', { class: 'card tint click', style: { padding: '12px 18px' }, onclick: () => go('pack') },
+          h('p', { class: 'p small' }, h('b', null, 'Any time: the Trace pack. '), 'The 40 recorded test runs the exercises use, with every message and tool call. Open it from the last tab.'))),
+      h('div', { class: 'col grow card', style: { minWidth: 0 } },
+        h('div', { class: 'h2' }, 'Your path'),
+        h('p', { class: 'p small muted' }, 'Work through these in order, alongside the videos. Your progress is saved in this browser.'),
+        S.map((s, i) => h('div', { class: 'row', style: { alignItems: 'center', gap: '16px', padding: '12px 14px', borderRadius: '14px', border: '2px solid ' + (i === next ? 'var(--navy)' : 'var(--t2)'), background: i === next ? 'var(--t1)' : '#fff' } },
+          h('div', { style: { width: '44px', height: '44px', borderRadius: '50%', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', font: '700 20px Montserrat', background: s.done ? 'var(--green)' : i === next ? 'var(--navy)' : 'var(--t2)', color: s.done || i === next ? '#fff' : 'var(--navy)' } }, s.done ? '\u2713' : String(i + 1)),
+          h('div', { class: 'grow' },
+            h('div', { class: 'row', style: { alignItems: 'center', gap: '10px' } }, h('span', { class: 'h3', style: { fontSize: '20px' } }, s.title), h('span', { class: 'chip' }, s.when)),
+            h('p', { class: 'p small', style: { marginTop: '4px' } }, s.what),
+            h('div', { class: 'small muted', style: { marginTop: '2px' } }, s.status)),
+          h('button', { class: 'btn' + (i === next ? '' : ' ghost'), style: { flex: 'none' }, onclick: s.open }, s.done ? 'Review' : i === next ? (s.status.startsWith('0') || s.status === 'Not started' ? 'Start' : 'Continue') : 'Open'))))));
+  }
+
   function packView(el) {
     const P = window.TRACE_PACK, r = P.runs[sel];
     el.innerHTML = '';
@@ -1797,12 +1858,14 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
         h('div', { class: 'card tint small' }, h('b', null, 'Expert: '), r.expert.note),
         h('div', { class: 'card scroll', style: { flex: 1, minHeight: 0, padding: '14px' } }, K.Transcript(r)))));
   }
-  function go(i) {
+  // go accepts a tab id ('home', 'ex', 'meeting', 'sim', 'pack') or an index.
+  function go(t) {
+    const i = typeof t === 'number' ? t : Math.max(0, TABS.findIndex(x => x.id === t));
     cur = i;
-    document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('on', j === i));
+    document.querySelectorAll('.tab').forEach((el, j) => el.classList.toggle('on', j === i));
     document.getElementById('tagline').textContent = TABS[i].tag;
     const p = document.getElementById('panel'); p.innerHTML = ''; TABS[i].mount(p);
-    K.log('tab', { tab: i });
+    K.log('tab', { tab: TABS[i].id });
   }
   function fit() {
     const s = Math.min(innerWidth / 1920, innerHeight / 1080), st = document.getElementById('stage');
@@ -1811,8 +1874,8 @@ input[type=range] { accent-color: var(--blue); width: 100%; }
   window.App = { go };
   document.getElementById('tabs').append(...TABS.map((t, i) => h('button', { class: 'tab', onclick: () => go(i) }, t.label)));
   addEventListener('resize', fit); fit();
-  const q = new URLSearchParams(location.search);
-  go(+(q.get('tab') || 0));
+  const q = new URLSearchParams(location.search), tab = q.get('tab');
+  go(q.get('ex') ? 'ex' : tab == null ? 'home' : /^\d+$/.test(tab) ? +tab : tab);
   if (q.get('ex')) Track1.open(+q.get('ex') - 1);
 })();
 

@@ -2,7 +2,7 @@
 
 **Each check has an owner: product, engineering, or post-launch.**
 
-Jordan wants a launch date, so let's sort the work. Product owns whether bookings are right. Engineering owns the controls Mira must follow. Post-launch owns what we watch once real patients arrive. Place each item on the grid. Then play the launch meeting in Track 2, where you set the gate with Jordan in your own words.
+Jordan wants a launch date, so let's sort the work. Product owns whether bookings are right. Engineering owns the controls Mira must follow. Post-launch owns what we watch once real patients arrive. Place each item on the grid. Then play the launch meeting, where you set the gate with Jordan in your own words.
 
 Clinic, agent and patients are made up (Maple Grove Family Clinic, booking agent Mira).
 

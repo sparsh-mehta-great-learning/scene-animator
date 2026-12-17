@@ -54,10 +54,12 @@ The key stays in `.env` (git-ignored) and in the server process. The page calls 
 
 ```
 python hackathon/build.py --pack --starters   # needs playwright for --pack and --starters
-python hackathon/tools/qa.py t1 t2 t3 pack     # screenshots in hackathon/qa/, prints JS errors
+python hackathon/tools/qa.py home t1 t2 t3 pack    # screenshots in hackathon/qa/, prints JS errors
 ```
 
-Deep links: `index.html?tab=0&ex=12` opens Track 1, exercise 12. Tabs are 0 to 3.
+The page opens on **Start here**: the story (clinic, Mira, Jordan, the learner as eval lead), the dashboard-versus-experts gap, and a four-step path that follows the videos: Exercises 1 to 7, the launch meeting (after Video 7), Exercises 8 to 17, the clinic simulator (after Video 18). Each exercise ends with a Next button along the same path. Progress is kept in the browser (`localStorage`).
+
+Deep links: `index.html?ex=12` opens exercise 12. `?tab=` takes a tab id (`home`, `ex`, `meeting`, `sim`, `pack`) or its index, 0 to 4.
 
 ## Writing
 

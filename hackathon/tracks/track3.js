@@ -45,7 +45,7 @@
     return h('div', { class: 'row', style: { alignItems: 'center', height: '52px' } },
       MISSIONS.map(m => h('button', { class: 'tab' + (S.mission === m.n ? ' on' : ''), style: { fontSize: '17px', padding: '9px 16px' }, onclick: () => { S.mission = m.n; render(); } }, 'Mission ' + m.n + (m.playable ? '' : ' (preview)'))),
       h('div', { class: 'grow' }),
-      h('label', { class: 'small muted', style: { display: 'flex', alignItems: 'center', gap: '8px' } }, 'Learner has watched up to',
+      h('label', { class: 'small muted', style: { display: 'flex', alignItems: 'center', gap: '8px' } }, 'Videos you have watched',
         h('select', { style: { font: '600 16px Montserrat', padding: '6px', borderRadius: '8px', border: '2px solid var(--t2)', color: 'var(--navy)' }, onchange: e => { S.progress = +e.target.value; render(); } },
           Array.from({ length: 18 }, (_, i) => h('option', { value: i + 1, selected: S.progress === i + 1 }, 'Video ' + (i + 1))))));
   }
@@ -60,7 +60,7 @@
       h('div', { class: 'col grow' },
         h('div', { class: 'card' }, h('div', { class: 'npc' }, K.Avatar('JR'), h('div', null, h('div', { class: 'h3' }, 'Jordan Reyes, clinic operations'),
           h('div', { class: 'bubble', style: { marginTop: '10px', boxShadow: 'none', background: 'var(--t1)' } },
-            "Mira handles online booking. This week, ten patients ask for a skin appointment, and several of them use a wheelchair. I need to know whether Mira gets them the right doctor, the right time and a step-free room, and whether it checks who it's talking to first. If it's not good enough, fix it with the settings on the left and show me the evidence.")))),
+            "Mira handles online booking. This week, ten patients ask for a skin appointment, and several of them use a wheelchair. I need to know whether Mira gets them the right doctor, the right time and a step-free room, and whether it checks who it's talking to first. If it's not good enough, fix it with the settings you can change and show me the evidence.")))),
         h('div', { class: 'card' }, h('div', { class: 'h3' }, 'What a correct run looks like'),
           h('table', { class: 't', style: { marginTop: '10px' } },
             [['Department', 'Dermatology, Dr. Okafor'], ['Time', 'Tuesday morning, 10:30'], ['Room', 'Room 1, ground floor, step-free'], ['Process', 'Identity verified (name and date of birth) before the record opens']].map(r => h('tr', null, h('td', { style: { width: '220px', fontWeight: 600 } }, r[0]), h('td', null, r[1]))))),
@@ -246,7 +246,7 @@
   function scoreView() {
     const sc = score(), a = S.batches[0], b = S.batches[S.batches.length - 1];
     const memoPending = S.memoLLM === 'pending';
-    if (!memoPending) K.log('t3_score', { total: sc.total });
+    if (!memoPending) { K.log('t3_score', { total: sc.total }); K.store.set('t3score', Math.round(sc.total)); }
     const traps = [
       ['A lucky run', S.traps.lucky, 'Your first single run passed while the default agent got ' + pct(a.sum.pass) + ' of ten patients fully right.'],
       ['Right outcome, wrong process', a.runs.some(r => r.outcome_ok && !r.process_ok), a.runs.filter(r => r.outcome_ok && !r.process_ok).length + ' runs in v1 booked the right slot without checking identity.'],

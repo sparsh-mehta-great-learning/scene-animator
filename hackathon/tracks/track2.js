@@ -265,9 +265,9 @@
         h('div', { class: 'card' }, h('div', { class: 'h3', style: { marginBottom: '10px' } }, 'Question ' + (S.q + 1) + ' of 5: ' + q.link),
           K.Chain(QS.map((x, i) => String(i + 1)), S.q),
           h('p', { class: 'p small muted', style: { marginTop: '12px' } }, 'Each question has five possible directions. Jordan reacts to the one your reply comes closest to, and the next question changes with it.')),
-        h('div', { class: 'card tint' }, h('div', { class: 'h3', style: { marginBottom: '8px' } }, 'On the table (trace pack, v1)'),
+        h('div', { class: 'card tint' }, h('div', { class: 'h3', style: { marginBottom: '8px' } }, 'On the table (the 40 recorded runs)'),
           h('table', { class: 't' }, facts.map(f => h('tr', null, h('td', null, f[0]), h('td', { style: { textAlign: 'right', fontWeight: 700, color: 'var(--navy)' } }, f[1]))))),
-        h('div', { class: 'muted small' }, 'Reader: ' + (Track2.llm ? 'OpenAI ' + Track2.llm.model + (S.llmErr ? ' (fell back to offline ' + S.llmErr + 'x)' : '') : 'offline cue matcher (engine B)') + '. Use "Not what I meant" if it misreads you.'))));
+        h('div', { class: 'muted small' }, (Track2.llm ? 'Jordan\'s replies are written live by ' + Track2.llm.model + (S.llmErr ? ' (scripted ' + S.llmErr + ' times when the model was unreachable)' : '') : 'Jordan\'s replies are scripted (offline mode)') + '. If Jordan misreads you, use "Not what I meant".'))));
   }
 
   function coachNote() {
@@ -278,7 +278,7 @@
   }
 
   function debrief() {
-    coachNote();
+    coachNote(); K.store.set('t2done', true);
     const base = S.path.reduce((a, p) => a + p.pts, 0), bonus = S.path.reduce((a, p) => a + p.bonus, 0);
     const label = { best: 'Best', partial: 'Partial', miss: 'Misconception' };
     return h('div', { class: 'row', style: { height: '100%' } },
@@ -286,7 +286,8 @@
         h('div', { class: 'card', style: { textAlign: 'center' } }, K.ScoreRing(Math.min(1, base / 100), 'out of 100'), bonus ? h('div', { class: 'chip go', style: { marginTop: '10px' } }, '+' + bonus + ' recovery bonus') : null,
           h('p', { class: 'p small', style: { marginTop: '14px' } }, 'Each reply scores on its own merits: best 20, partial 10, misconception 0. A best reply while the meeting was going badly earns 5 more.')),
         h('div', { class: 'card tint' }, h('div', { class: 'h3' }, 'How the meeting felt'), h('div', { class: 'row', style: { gap: '10px', marginTop: '10px', flexWrap: 'wrap' } }, S.path.map(p => h('div', { class: 'col', style: { alignItems: 'center', gap: '4px' } }, K.Mood(p.mood), h('span', { class: 'small muted' }, 'Q' + (p.q + 1)))))),
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { reset(); render(); } }, 'Replay'), h('button', { class: 'btn ghost', onclick: () => K.download('launch-meeting-path.json', JSON.stringify({ path: S.path.map(p => ({ q: p.q + 1, mood: p.mood, said: p.said, read_as: QS[p.q].tracks[p.track].p, quality: QS[p.q].tracks[p.track].q, read_by: p.by, pts: p.pts, bonus: p.bonus })), events: K.events }, null, 1), 'application/json') }, 'Download path'))),
+        h('button', { class: 'btn', onclick: () => { App.go('ex'); Track1.open(7); } }, 'Next: Exercise 8, Build a test set'),
+        h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => { reset(); render(); } }, 'Replay'), h('button', { class: 'btn ghost', onclick: () => K.download('launch-meeting-path.json', JSON.stringify({ path: S.path.map(p => ({ q: p.q + 1, mood: p.mood, said: p.said, read_as: QS[p.q].tracks[p.track].p, quality: QS[p.q].tracks[p.track].q, read_by: p.by, pts: p.pts, bonus: p.bonus })), events: K.events }, null, 1), 'application/json') }, 'Download path'))),
       h('div', { class: 'grow card scroll', style: { height: '100%' } },
         h('div', { class: 'h2', style: { marginBottom: '6px' } }, 'Your path through the launch meeting'),
         K.llm.on ? h('div', { class: 'card tint', style: { marginBottom: '14px' } }, h('div', { class: 'h3', style: { fontSize: '18px', marginBottom: '6px' } }, "Coach's note"),

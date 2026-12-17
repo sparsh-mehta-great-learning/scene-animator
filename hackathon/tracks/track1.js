@@ -84,7 +84,7 @@
       ]; },
       after: [{ q: 'Which number belongs on the launch slide as the headline?', o: ['Completion rate', 'Task success', 'Average cost'], a: 1, fb: 'Task success counts what the clinic needs: right booking, right process.' }] },
     { n: 7, link: 1, title: 'The grid and the gate', head: 'Each check has an owner: product, engineering, or post-launch.',
-      brief: "Jordan wants a launch date, so let's sort the work. Product owns whether bookings are right. Engineering owns the controls Mira must follow. Post-launch owns what we watch once real patients arrive. Place each item on the grid. Then play the launch meeting in Track 2, where you set the gate with Jordan in your own words.",
+      brief: "Jordan wants a launch date, so let's sort the work. Product owns whether bookings are right. Engineering owns the controls Mira must follow. Post-launch owns what we watch once real patients arrive. Place each item on the grid. Then play the launch meeting, where you set the gate with Jordan in your own words.",
       type: 'sort', buckets: ['Product', 'Engineering', 'Post-launch'], items: [
         { t: 'Right department and room on the test set', a: 0, fb: 'Outcome quality before launch.' },
         { t: 'Identity verified before every record opens', a: 1, fb: 'A control in how Mira works.' },
@@ -92,7 +92,7 @@
         { t: 'Weekly review of 20 sampled live traces', a: 2, fb: 'Only possible after launch.' },
         { t: 'An alert when the pass rate drops after the clinic adds a doctor', a: 2, fb: 'Drift shows up in live traffic.' },
         { t: 'Clinicians agree the replies read clearly to elderly patients', a: 0, fb: 'Product quality judged by people.' }
-      ], extra: () => h('button', { class: 'btn', onclick: () => App.go(2) }, 'Play the launch meeting (Track 2)') },
+      ] },
     { n: 8, link: 1, title: 'Observability and evals', head: 'The dashboard was green while 30 of 40 runs had a problem.',
       brief: "Remember the completion rate from exercise 6. Here it is again, on the dashboard Jordan sees every morning, next to three real traces from the same week. Read both and answer. What can a dashboard tell you, and what does it need an eval for? After this, we stop reading runs and start building the test set ourselves.",
       type: 'quiz', show: () => { const s = E.summarize(P()); const f = P().filter(r => !r.pass).slice(0, 3);
@@ -364,7 +364,7 @@
       return h('div', { class: 'row' }, h('div', { class: 'col grow' },
         h('div', { class: 'card' }, h('div', { class: 'h3' }, 'What the final mission asks of you'),
           h('table', { class: 't', style: { marginTop: '8px' } }, [['Configure', 'Pick settings and say what each one costs'], ['Run', 'A full week of traffic, with drift halfway through'], ['Evaluate', 'Tag failures, choose graders, check them against labels'], ['Fix', 'Change settings, re-run the same week, compare versions'], ['Gate', 'Pass or block your own version'], ['Memo', 'Decision, evidence, monitors and a stop rule']].map(r => h('tr', null, h('td', { style: { fontWeight: 600, width: '160px' } }, r[0]), h('td', null, r[1]))))),
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => App.go(3) }, 'Open the simulator (Track 3)'), h('button', { class: 'btn ghost', onclick: () => done(1) }, 'Mark as read'))),
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => App.go('sim') }, 'Open the clinic simulator'), h('button', { class: 'btn ghost', onclick: () => done(1) }, 'Mark as read'))),
         h('div', { class: 'card tint', style: { width: '520px' } }, h('div', { class: 'h3' }, 'Status'), h('p', { class: 'p small', style: { marginTop: '8px' } }, 'Mission 1 plays end to end today. Mission 5, the live week, is a preview: it runs on the same engine in build phase 2.')));
     }
   };
@@ -438,11 +438,22 @@
           h('div', { class: 'row', style: { alignItems: 'center' } }, h('span', { class: 'chip' }, 'Video ' + ex.n), h('div', { class: 'h2', style: { fontSize: '27px' } }, ex.head)),
           h('div', { class: 'row', style: { alignItems: 'flex-start' } }, h('p', { class: 'p grow', style: { fontSize: '17.5px', color: '#3A4255' } }, ex.brief),
             h('button', { class: 'btn ghost sm', onclick: () => { const s = starter(ex); K.download(s.name, s.text, 'text/markdown'); } }, 'Download starter'))),
-        h('div', { class: 'scroll grow', style: { minHeight: 0, paddingRight: '6px', paddingBottom: '8px' } }, body, ex.write ? writeBox(ex) : null))));
+        h('div', { class: 'scroll grow', style: { minHeight: 0, paddingRight: '6px', paddingBottom: '8px' } }, body, ex.write ? writeBox(ex) : null, nextBar(ex)))));
+  }
+  // Where to go after this exercise. The launch meeting sits between exercises 7 and 8, as it does in the videos.
+  function nextBar(ex) {
+    const nx = EX[cur + 1], open = i => { cur = i; render(); };
+    if (!nx) return null;
+    const btns = ex.n === 7
+      ? [h('button', { class: 'btn', onclick: () => App.go('meeting') }, 'Next: the launch meeting'), h('button', { class: 'btn ghost', onclick: () => open(cur + 1) }, 'Skip to Exercise 8')]
+      : [h('button', { class: 'btn', onclick: () => open(cur + 1) }, 'Next: Exercise ' + nx.n + ', ' + nx.title)];
+    return h('div', { class: 'row', style: { alignItems: 'center', justifyContent: 'flex-end', marginTop: '16px', paddingTop: '14px', borderTop: '2px solid var(--t2)' } },
+      ex.n === 7 ? h('span', { class: 'small muted grow' }, 'You have watched Video 7. Now talk Jordan through the launch before you go on.') : null, btns);
   }
   function listView() {
     return h('div', { class: 'ex-list' }, h('div', { class: 'h3', style: { padding: '4px 12px 8px' } }, 'Exercises by video'),
-      EX.map((e, i) => h('div', { class: 'ex' + (i === cur ? ' on' : ''), onclick: () => { cur = i; render(); } }, h('span', { class: 'n' }, e.n), h('span', null, e.title), h('span', { class: 'sc' }, scores[e.n] != null ? Math.round(scores[e.n] * 100) : ''))));
+      EX.map((e, i) => [h('div', { class: 'ex' + (i === cur ? ' on' : ''), onclick: () => { cur = i; render(); } }, h('span', { class: 'n' }, e.n), h('span', null, e.title), h('span', { class: 'sc' }, scores[e.n] != null ? Math.round(scores[e.n] * 100) : '')),
+        e.n === 7 ? h('div', { class: 'ex', style: { background: 'var(--t1)' }, onclick: () => App.go('meeting') }, h('span', { class: 'n' }, '\u25B6'), h('span', null, h('b', null, 'Launch meeting'), h('div', { class: 'small muted' }, 'After Video 7')), h('span', { class: 'sc' }, K.store.get('t2done') ? 'done' : '')) : null]));
   }
 
   g.Track1 = { EX, mount(el) { root = el; render(); }, open(i) { cur = i; render(); }, starters: () => EX.map(starter) };
